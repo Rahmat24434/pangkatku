@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pangkatku: Kalkulator Angka Kredit dan Kenaikan Pangkat PNS</title>
+<meta name="description" content="Hitung angka kredit jabatan fungsional dari predikat kinerja dan perkirakan kapan naik pangkat serta naik jenjang. Sesuai PermenPAN-RB 1/2023 dan Peraturan BKN 3/2023.">
+<link rel="canonical" href="https://rahmat24434.github.io/pangkatku/">
+<meta name="theme-color" content="#17305C">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/ikon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/ikon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/archivo-narrow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=0d754ba7b3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pangkatku">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Pangkatku: Kalkulator Angka Kredit dan Kenaikan Pangkat PNS">
+<meta property="og:description" content="Hitung angka kredit jabatan fungsional dari predikat kinerja dan perkirakan kapan naik pangkat serta naik jenjang. Sesuai PermenPAN-RB 1/2023 dan Peraturan BKN 3/2023.">
+<meta property="og:url" content="https://rahmat24434.github.io/pangkatku/">
+<meta property="og:image" content="https://rahmat24434.github.io/pangkatku/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pangkatku", "url": "https://rahmat24434.github.io/pangkatku/", "description": "Hitung angka kredit jabatan fungsional dari predikat kinerja dan perkirakan kapan naik pangkat serta naik jenjang. Sesuai PermenPAN-RB 1/2023 dan Peraturan BKN 3/2023.", "inLanguage": "id", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web, Android, iOS", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "isAccessibleForFree": true}</script>
+</head>
+<body>
+<a class="lewati" href="#isi-utama">Langsung ke isi</a>
+<header class="kepala-situs"><a class="merek" href=""><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="5" fill="#17305C"/><path d="M9 25h18M9 19.5h18M9 14h18" stroke="#D8B25A" stroke-width="3.2" stroke-linecap="round"/><path d="M18 6.5 22 10.5h-8z" fill="#D8B25A"/></svg><span>Pangkatku</span></a><nav class="navigasi" aria-label="Menu utama"><a href="" aria-current="page">Angka kredit</a><a href="kenaikan-gaji-berkala/">Gaji berkala</a><a href="pensiun-pns/">Pensiun</a><a href="contoh-skp/">SKP</a></nav></header>
+<main id="isi-utama">
+
+<section class="alat alat-karier" data-alat="karier" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Kapan saya naik pangkat?</h1>
+  <p class="lede">Hitung angka kredit jabatan fungsional dan perkirakan kenaikan pangkat serta jenjang berikutnya, sesuai PermenPAN-RB 1/2023 dan Peraturan BKN 3/2023.</p></div>
+  <form class="isian" autocomplete="off" onsubmit="return false">
+    <div class="medan"><label for="k-jenjang">Jenjang jabatan fungsional</label><select id="k-jenjang"><optgroup label="Keahlian"><option value="ahliPertama">Ahli Pertama</option><option value="ahliMuda">Ahli Muda</option><option value="ahliMadya">Ahli Madya</option><option value="ahliUtama">Ahli Utama</option></optgroup><optgroup label="Keterampilan"><option value="pemula">Pemula</option><option value="terampil">Terampil</option><option value="mahir">Mahir</option><option value="penyelia">Penyelia</option></optgroup></select></div>
+    <div class="medan"><label for="k-gol">Pangkat dan golongan sekarang</label><select id="k-gol"></select></div>
+    <fieldset class="medan bt"><legend>TMT pangkat sekarang</legend><div class="pasang">
+<select id="k-tmt-bln" aria-label="Bulan"><option value="1" selected>Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
+<input id="k-tmt-thn" type="number" inputmode="numeric" min="1960" max="2100" placeholder="Tahun" aria-label="Tahun" value="" aria-describedby="k-tmt-b"></div><p class="bantu" id="k-tmt-b">Lihat SK kenaikan pangkat terakhir.</p></fieldset>
+    <div class="medan"><label for="k-ak">Angka kredit kumulatif di jenjang ini</label><input id="k-ak" type="text" inputmode="decimal" placeholder="Contoh: 37,5" aria-describedby="k-ak-b"><p class="bantu" id="k-ak-b">Lihat PAK terakhir. Isi 0 bila baru diangkat atau baru naik jenjang.</p></div>
+    <fieldset class="medan bt"><legend>Angka kredit itu dihitung sampai</legend><div class="pasang">
+<select id="k-per-bln" aria-label="Bulan"><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12" selected>Desember</option></select>
+<input id="k-per-thn" type="number" inputmode="numeric" min="1960" max="2100" placeholder="Tahun" aria-label="Tahun" value="" aria-describedby="k-per-b"></div><p class="bantu" id="k-per-b">Akhir periode penilaian di PAK terakhir.</p></fieldset>
+    <div class="medan"><label for="k-predikat">Perkiraan predikat kinerja ke depan</label><select id="k-predikat"><option value="sb">Sangat Baik (150%)</option><option value="b" selected>Baik (100%)</option><option value="bp">Butuh Perbaikan (75%)</option><option value="k">Kurang (50%)</option><option value="sk">Sangat Kurang (25%)</option></select></div>
+    <details class="per-tahun"><summary>Atur predikat per tahun</summary><div class="predikat-tahun"></div></details>
+  </form>
+  <div class="hasil" aria-live="polite"></div>
+  <div class="papan-wadah"><h2 class="papan-judul">Tangga pangkat</h2><ol class="papan"></ol><p class="papan-ket">Perkiraan memakai predikat yang dipilih. Kenaikan jenjang juga mensyaratkan lulus uji kompetensi dan tersedia kebutuhan jabatan.</p></div>
+</section>
+<div class="isi">
+
+<aside class="dukung" hidden><p>Hitungan ini membantu? Pangkatku gratis dan tanpa iklan. <a href="https://saweria.co/raditsalju" target="_blank" rel="noopener">Dukung lewat Saweria</a> agar tetap diperbarui saat aturan berubah.</p></aside>
+<section><h2>Cara menghitung angka kredit</h2>
+<p>Sejak PermenPAN-RB 1/2023, angka kredit tidak lagi dikumpulkan dari butir kegiatan. Angka kredit diperoleh dari <b>konversi predikat kinerja</b> pada SKP: koefisien tahunan jenjang dikalikan persentase predikat.</p>
+<p class="rumus">Angka kredit = koefisien jenjang × persentase predikat × (jumlah bulan ÷ 12)</p>
+<p>Contoh: Ahli Pertama (koefisien 12,5) dengan predikat Baik (100%) selama setahun mendapat 12,5. Dengan predikat Sangat Baik (150%) mendapat 18,75. Untuk penilaian triwulan, hitung sepertiganya per tiga bulan: 3,125 untuk Baik. Hitung beberapa periode sekaligus di <a href="konversi-angka-kredit/">konversi predikat ke angka kredit</a>.</p></section>
+<section><h2>Syarat naik pangkat dan naik jenjang</h2>
+<div class="dua-kolom"><div><h3>Kenaikan pangkat</h3><ul>
+<li>Angka kredit kumulatif cukup untuk pangkat setingkat lebih tinggi.</li>
+<li>Paling singkat 2 tahun dalam pangkat terakhir.</li>
+<li>Predikat kinerja paling rendah Baik dalam 2 tahun terakhir.</li></ul></div>
+<div><h3>Kenaikan jenjang</h3><ul>
+<li>Angka kredit kumulatif cukup untuk jenjang berikutnya.</li>
+<li>Lulus uji kompetensi.</li>
+<li>Tersedia kebutuhan jabatan pada jenjang tujuan.</li>
+<li>Predikat kinerja paling rendah Baik dalam 1 tahun terakhir.</li></ul></div></div>
+<p>Sejak 1 Oktober 2025, usul kenaikan pangkat PNS bisa diajukan setiap bulan dengan TMT tanggal 1 (Peraturan BKN 4/2025). Kebutuhan angka kredit lengkap ada di <a href="tabel-angka-kredit/">tabel angka kredit</a>.</p></section>
+<section><h2>Pertanyaan umum</h2><dl class="faq"><dt>Apakah sisa angka kredit terbawa setelah naik pangkat?</dt><dd>Ya, selama masih di jenjang yang sama. Angka kredit dihitung kumulatif dalam satu jenjang, misalnya Ahli Madya butuh 150 untuk IV/b dan 300 untuk IV/c. Setelah naik jenjang, sisa angka kredit tidak dipakai lagi untuk kenaikan pangkat berikutnya.</dd><dt>Naik jenjang dan naik pangkat jatuh bersamaan, mana dulu?</dt><dd>Kenaikan jenjang diproses lebih dulu, lalu kenaikan pangkat memakai angka kredit yang sama. Contoh: Ahli Pertama III/b dengan angka kredit 100 naik jenjang ke Ahli Muda, kemudian naik pangkat ke III/c.</dd><dt>Bagaimana bila saya punya ijazah lebih tinggi?</dt><dd>Ijazah satu tingkat lebih tinggi yang belum pernah dinilai dapat diberi tambahan angka kredit sebesar 25% dari angka kredit kebutuhan kenaikan pangkat setingkat lebih tinggi, dengan predikat kinerja paling rendah Baik. Gelar perlu dicantumkan lebih dulu.</dd><dt>Hasil di sini resmi?</dt><dd>Tidak. Ini perkiraan untuk perencanaan. Angka kredit resmi ditetapkan dalam PAK oleh pejabat yang berwenang, dan kenaikan pangkat ditetapkan oleh BKN atau pejabat pembina kepegawaian.</dd></dl>
+<p class="sumber">Dasar hukum dan sumber: <a href="https://peraturan.go.id/files/bn54-2023.pdf" target="_blank" rel="noopener">PermenPAN-RB 1/2023 tentang Jabatan Fungsional</a>; <a href="https://jdih.kemenkoinfra.go.id/cfind/source/files/peraturan-bkn/2023/peraturan-bkn-nomor-3-tahun-2023.pdf" target="_blank" rel="noopener">Peraturan BKN 3/2023 tentang Angka Kredit, Kenaikan Pangkat, dan Jenjang JF</a>; <a href="https://www.bkn.go.id/unggahan/2024/04/Buku-Panduan-Teknis-PerBKN-3-Tahun-2023.pdf" target="_blank" rel="noopener">Panduan Teknis Peraturan BKN 3/2023</a>; <a href="https://www.bkn.go.id/wp-content/uploads/2025/12/E-booklet-FAQ-KP-JF.pdf" target="_blank" rel="noopener">BKN: E-booklet FAQ Kenaikan Pangkat JF (Desember 2025)</a>; <a href="https://peraturan.bpk.go.id/Details/330957/peraturan-bkn-no-4-tahun-2025" target="_blank" rel="noopener">Peraturan BKN 4/2025 tentang Periodisasi Kenaikan Pangkat PNS</a>.</p></section>
+<section><h2>Alat gratis lainnya</h2><div class="saudara"><a href="https://rahmat24434.github.io/bendaharaku/" target="_blank" rel="noopener"><strong>Bendaharaku</strong><span>Hitung pajak belanja dan honorarium</span></a><a href="https://rahmat24434.github.io/suratku/" target="_blank" rel="noopener"><strong>Suratku</strong><span>Nota dinas, surat tugas, formulir cuti</span></a><a href="https://rahmat24434.github.io/hitungku/" target="_blank" rel="noopener"><strong>Hitungku</strong><span>Kalkulator gaji, PPh 21, dan THR</span></a><a href="https://rahmat24434.github.io/siapcpns/" target="_blank" rel="noopener"><strong>SiapCPNS</strong><span>Latihan soal dan simulasi CAT</span></a><a href="https://rahmat24434.github.io/alatku/" target="_blank" rel="noopener"><strong>Alatku</strong><span>Kompres PDF dan foto, ubah ukuran gambar</span></a><a href="https://rahmat24434.github.io/pasfotoku/" target="_blank" rel="noopener"><strong>PasFotoku</strong><span>Ganti latar pas foto merah atau biru</span></a><a href="https://rahmat24434.github.io/cvku/" target="_blank" rel="noopener"><strong>CVku</strong><span>Buat CV ATS dan surat lamaran</span></a><a href="https://rahmat24434.github.io/psikotesku/" target="_blank" rel="noopener"><strong>Psikotesku</strong><span>Latihan psikotes Kraepelin dan Pauli</span></a><a href="https://rahmat24434.github.io/tanahku/" target="_blank" rel="noopener"><strong>Tanahku</strong><span>Hitung luas tanah dan satuan daerah</span></a></div></section>
+</div>
+</main>
+
+<footer class="kaki"><div class="kaki-dalam">
+<div><h2>Pangkatku</h2><ul><li><a href="">Kalkulator kenaikan pangkat</a></li><li><a href="konversi-angka-kredit/">Konversi predikat ke angka kredit</a></li><li><a href="tabel-angka-kredit/">Tabel kebutuhan angka kredit</a></li><li><a href="kenaikan-gaji-berkala/">Kenaikan gaji berkala</a></li><li><a href="tabel-gaji-pns/">Tabel gaji PNS 2026</a></li><li><a href="pensiun-pns/">Kalkulator pensiun</a></li><li><a href="cek-nip/">Arti NIP</a></li><li><a href="contoh-skp/">Contoh SKP</a></li></ul></div>
+<div><h2>Alat lain</h2><ul><li><a href="https://rahmat24434.github.io/bendaharaku/" target="_blank" rel="noopener">Bendaharaku: hitung pajak belanja dan honorarium</a></li><li><a href="https://rahmat24434.github.io/suratku/" target="_blank" rel="noopener">Suratku: nota dinas, surat tugas, formulir cuti</a></li><li><a href="https://rahmat24434.github.io/hitungku/" target="_blank" rel="noopener">Hitungku: kalkulator gaji, PPh 21, dan THR</a></li><li><a href="https://rahmat24434.github.io/siapcpns/" target="_blank" rel="noopener">SiapCPNS: latihan soal dan simulasi CAT</a></li><li><a href="https://rahmat24434.github.io/alatku/" target="_blank" rel="noopener">Alatku: kompres PDF dan foto, ubah ukuran gambar</a></li><li><a href="https://rahmat24434.github.io/pasfotoku/" target="_blank" rel="noopener">PasFotoku: ganti latar pas foto merah atau biru</a></li><li><a href="https://rahmat24434.github.io/cvku/" target="_blank" rel="noopener">CVku: buat CV ATS dan surat lamaran</a></li><li><a href="https://rahmat24434.github.io/psikotesku/" target="_blank" rel="noopener">Psikotesku: latihan psikotes Kraepelin dan Pauli</a></li><li><a href="https://rahmat24434.github.io/tanahku/" target="_blank" rel="noopener">Tanahku: hitung luas tanah dan satuan daerah</a></li></ul></div>
+<div><h2>Info</h2><ul><li><a href="tentang/">Tentang</a></li><li><a href="privasi/">Privasi</a></li></ul><p>Gratis, tanpa iklan, dan bukan situs resmi pemerintah.</p><p><a href="https://saweria.co/raditsalju" target="_blank" rel="noopener">Dukung di Saweria</a></p></div>
+</div></footer>
+<script type="application/json" id="cfg">{"akar": "", "sw": "sw.js"}</script>
+<script type="module" src="assets/js/app.js?v=7c55c49fd7"></script>
+</body>
+</html>

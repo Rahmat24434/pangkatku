@@ -1,0 +1,540 @@
+#!/usr/bin/env python3
+"""Membangun situs statis Pangkatku (GitHub Pages: rahmat24434.github.io/pangkatku/).
+Jalankan dari akar repo:  python3 _src/build.py
+"""
+import hashlib, html, json, os, re, datetime
+
+AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITUS = "https://rahmat24434.github.io/pangkatku/"
+SAWERIA = "https://saweria.co/raditsalju"
+HARI_INI = datetime.date.today().isoformat()
+SAUDARA = [
+    ("https://rahmat24434.github.io/bendaharaku/", "Bendaharaku", "Hitung pajak belanja dan honorarium"),
+    ("https://rahmat24434.github.io/suratku/", "Suratku", "Nota dinas, surat tugas, formulir cuti"),
+    ("https://rahmat24434.github.io/hitungku/", "Hitungku", "Kalkulator gaji, PPh 21, dan THR"),
+    ("https://rahmat24434.github.io/siapcpns/", "SiapCPNS", "Latihan soal dan simulasi CAT"),
+    ("https://rahmat24434.github.io/alatku/", "Alatku", "Kompres PDF dan foto, ubah ukuran gambar"),
+    ("https://rahmat24434.github.io/pasfotoku/", "PasFotoku", "Ganti latar pas foto merah atau biru"),
+    ("https://rahmat24434.github.io/cvku/", "CVku", "Buat CV ATS dan surat lamaran"),
+    ("https://rahmat24434.github.io/psikotesku/", "Psikotesku", "Latihan psikotes Kraepelin dan Pauli"),
+    ("https://rahmat24434.github.io/tanahku/", "Tanahku", "Hitung luas tanah dan satuan daerah"),
+]
+SUMBER = {
+    "permenpan1": ("PermenPAN-RB 1/2023 tentang Jabatan Fungsional", "https://peraturan.go.id/files/bn54-2023.pdf"),
+    "bkn3": ("Peraturan BKN 3/2023 tentang Angka Kredit, Kenaikan Pangkat, dan Jenjang JF", "https://jdih.kemenkoinfra.go.id/cfind/source/files/peraturan-bkn/2023/peraturan-bkn-nomor-3-tahun-2023.pdf"),
+    "panduan": ("Panduan Teknis Peraturan BKN 3/2023", "https://www.bkn.go.id/unggahan/2024/04/Buku-Panduan-Teknis-PerBKN-3-Tahun-2023.pdf"),
+    "faq": ("BKN: E-booklet FAQ Kenaikan Pangkat JF (Desember 2025)", "https://www.bkn.go.id/wp-content/uploads/2025/12/E-booklet-FAQ-KP-JF.pdf"),
+    "bkn4": ("Peraturan BKN 4/2025 tentang Periodisasi Kenaikan Pangkat PNS", "https://peraturan.bpk.go.id/Details/330957/peraturan-bkn-no-4-tahun-2025"),
+    "pp5": ("PP 5/2024 tentang Perubahan Kesembilan Belas Peraturan Gaji PNS", "https://peraturan.bpk.go.id/Details/276755/pp-no-5-tahun-2024"),
+    "bkn1": ("Peraturan BKN 1/2024, Lampiran I (gaji pokok per tahun masa kerja)", "https://jdih.bkn.go.id/common/dokumen/2024peraturanlembagapemerintahnonkementerian1-2577.pdf"),
+    "uu20": ("UU 20/2023 tentang Aparatur Sipil Negara", "https://peraturan.bpk.go.id/Details/269470/uu-no-20-tahun-2023"),
+    "pp17": ("PP 17/2020 tentang Perubahan PP 11/2017 Manajemen PNS", "https://peraturan.bpk.go.id/Details/134462/pp-no-17-tahun-2020"),
+    "uu11": ("UU 11/1969 tentang Pensiun Pegawai", "https://jdih.kemenkeu.go.id/fulltext/1969/11TAHUN~1969UU.htm"),
+    "pp8": ("PP 8/2024 tentang Penetapan Pensiun Pokok Pensiunan PNS", "https://peraturan.bpk.go.id/Details/276760/pp-no-8-tahun-2024"),
+    "permenpan6": ("PermenPAN-RB 6/2022 tentang Pengelolaan Kinerja Pegawai ASN", "https://www.peraturan.go.id/files/bn155-2022.pdf"),
+    "skpbkn": ("BKN: Panduan Penyusunan SKP", "https://bkd.kalteng.go.id/wp-content/uploads/2023/10/Pengelolaan-Kinerja-ASN-Panduan-Penyusunan-SKP.pdf"),
+}
+
+
+def baca(p, mode="r"):
+    with open(os.path.join(AKAR, p), mode) as f:
+        return f.read()
+
+
+def tulis(p, isi):
+    full = os.path.join(AKAR, p)
+    os.makedirs(os.path.dirname(full) or AKAR, exist_ok=True)
+    with open(full, "wb" if isinstance(isi, bytes) else "w", encoding=None if isinstance(isi, bytes) else "utf-8") as f:
+        f.write(isi)
+
+
+def sidik(b):
+    return hashlib.sha1(b if isinstance(b, bytes) else b.encode()).hexdigest()[:10]
+
+
+URUT = ["angka", "data", "hitung", "skp", "app"]
+V = {}
+for n in URUT:
+    p = f"assets/js/{n}.js"
+    s = re.sub(r"from '\./([\w-]+)\.js(\?v=[0-9a-f]+)?'", lambda m: f"from './{m.group(1)}.js?v={V[m.group(1)]}'", baca(p))
+    tulis(p, s)
+    V[n] = sidik(s)
+V["css"] = sidik(baca("assets/css/style.css"))
+VERSI = sidik(json.dumps(V, sort_keys=True))
+
+# tabel gaji dibaca langsung dari data.js agar satu sumber
+_m = re.search(r"export const GAJI = \{(.*?)\n\};", baca("assets/js/data.js"), re.S)
+GAJI = json.loads("{" + _m.group(1).replace("'", '"') + "}")
+GOL = list(GAJI.keys())
+PANGKAT = {'I/a': 'Juru Muda', 'I/b': 'Juru Muda Tingkat I', 'I/c': 'Juru', 'I/d': 'Juru Tingkat I', 'II/a': 'Pengatur Muda', 'II/b': 'Pengatur Muda Tingkat I',
+           'II/c': 'Pengatur', 'II/d': 'Pengatur Tingkat I', 'III/a': 'Penata Muda', 'III/b': 'Penata Muda Tingkat I', 'III/c': 'Penata', 'III/d': 'Penata Tingkat I',
+           'IV/a': 'Pembina', 'IV/b': 'Pembina Tingkat I', 'IV/c': 'Pembina Utama Muda', 'IV/d': 'Pembina Utama Madya', 'IV/e': 'Pembina Utama'}
+
+
+def rp(n):
+    return "Rp" + f"{n:,}".replace(",", ".")
+
+
+LOGO = ('<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="5" fill="#17305C"/>'
+        '<path d="M9 25h18M9 19.5h18M9 14h18" stroke="#D8B25A" stroke-width="3.2" stroke-linecap="round"/><path d="M18 6.5 22 10.5h-8z" fill="#D8B25A"/></svg>')
+NAV = [("", "Angka kredit"), ("kenaikan-gaji-berkala/", "Gaji berkala"), ("pensiun-pns/", "Pensiun"), ("contoh-skp/", "SKP")]
+BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+
+
+def opsi_bulan(pilih=1):
+    return "".join(f'<option value="{i + 1}"{" selected" if i + 1 == pilih else ""}>{b}</option>' for i, b in enumerate(BULAN))
+
+
+def opsi_jenjang():
+    k = [("ahliPertama", "Ahli Pertama"), ("ahliMuda", "Ahli Muda"), ("ahliMadya", "Ahli Madya"), ("ahliUtama", "Ahli Utama")]
+    t = [("pemula", "Pemula"), ("terampil", "Terampil"), ("mahir", "Mahir"), ("penyelia", "Penyelia")]
+    return ('<optgroup label="Keahlian">' + "".join(f'<option value="{i}">{n}</option>' for i, n in k) + "</optgroup>"
+            '<optgroup label="Keterampilan">' + "".join(f'<option value="{i}">{n}</option>' for i, n in t) + "</optgroup>")
+
+
+def opsi_predikat(pilih="b"):
+    p = [("sb", "Sangat Baik (150%)"), ("b", "Baik (100%)"), ("bp", "Butuh Perbaikan (75%)"), ("k", "Kurang (50%)"), ("sk", "Sangat Kurang (25%)")]
+    return "".join(f'<option value="{i}"{" selected" if i == pilih else ""}>{n}</option>' for i, n in p)
+
+
+def opsi_gol(pilih="III/a"):
+    return "".join(f'<option value="{g}"{" selected" if g == pilih else ""}>{g} {PANGKAT[g]}</option>' for g in GOL)
+
+
+def bulan_tahun(id_, label, bantu="", bulan=1, tahun=""):
+    b = f'<p class="bantu" id="{id_}-b">{bantu}</p>' if bantu else ""
+    return f"""<fieldset class="medan bt"><legend>{label}</legend><div class="pasang">
+<select id="{id_}-bln" aria-label="Bulan">{opsi_bulan(bulan)}</select>
+<input id="{id_}-thn" type="number" inputmode="numeric" min="1960" max="2100" placeholder="Tahun" aria-label="Tahun" value="{tahun}"{f' aria-describedby="{id_}-b"' if bantu else ''}></div>{b}</fieldset>"""
+
+
+def saudara_html():
+    return '<div class="saudara">' + "".join(f'<a href="{u}" target="_blank" rel="noopener"><strong>{n}</strong><span>{d}</span></a>' for u, n, d in SAUDARA) + "</div>"
+
+
+def faq(d):
+    return '<dl class="faq">' + "".join(f"<dt>{q}</dt><dd>{a}</dd>" for q, a in d) + "</dl>"
+
+
+def sumber(*kunci):
+    return '<p class="sumber">Dasar hukum dan sumber: ' + "; ".join(f'<a href="{SUMBER[k][1]}" target="_blank" rel="noopener">{SUMBER[k][0]}</a>' for k in kunci) + ".</p>"
+
+
+def kepala_artikel(h1, lede):
+    return f'<section class="isi kepala-artikel"><h1 id="judul">{h1}</h1><p class="lede">{lede}</p></section>'
+
+
+DUKUNG = f'<aside class="dukung" hidden><p>Hitungan ini membantu? Pangkatku gratis dan tanpa iklan. <a href="{SAWERIA}" target="_blank" rel="noopener">Dukung lewat Saweria</a> agar tetap diperbarui saat aturan berubah.</p></aside>'
+
+
+# ---------------------------------------------------------------- halaman
+def h_beranda(akar):
+    alat = f"""
+<section class="alat alat-karier" data-alat="karier" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Kapan saya naik pangkat?</h1>
+  <p class="lede">Hitung angka kredit jabatan fungsional dan perkirakan kenaikan pangkat serta jenjang berikutnya, sesuai PermenPAN-RB 1/2023 dan Peraturan BKN 3/2023.</p></div>
+  <form class="isian" autocomplete="off" onsubmit="return false">
+    <div class="medan"><label for="k-jenjang">Jenjang jabatan fungsional</label><select id="k-jenjang">{opsi_jenjang()}</select></div>
+    <div class="medan"><label for="k-gol">Pangkat dan golongan sekarang</label><select id="k-gol"></select></div>
+    {bulan_tahun("k-tmt", "TMT pangkat sekarang", "Lihat SK kenaikan pangkat terakhir.")}
+    <div class="medan"><label for="k-ak">Angka kredit kumulatif di jenjang ini</label><input id="k-ak" type="text" inputmode="decimal" placeholder="Contoh: 37,5" aria-describedby="k-ak-b"><p class="bantu" id="k-ak-b">Lihat PAK terakhir. Isi 0 bila baru diangkat atau baru naik jenjang.</p></div>
+    {bulan_tahun("k-per", "Angka kredit itu dihitung sampai", "Akhir periode penilaian di PAK terakhir.", 12)}
+    <div class="medan"><label for="k-predikat">Perkiraan predikat kinerja ke depan</label><select id="k-predikat">{opsi_predikat()}</select></div>
+    <details class="per-tahun"><summary>Atur predikat per tahun</summary><div class="predikat-tahun"></div></details>
+  </form>
+  <div class="hasil" aria-live="polite"></div>
+  <div class="papan-wadah"><h2 class="papan-judul">Tangga pangkat</h2><ol class="papan"></ol><p class="papan-ket">Perkiraan memakai predikat yang dipilih. Kenaikan jenjang juga mensyaratkan lulus uji kompetensi dan tersedia kebutuhan jabatan.</p></div>
+</section>"""
+    isi = f"""
+{DUKUNG}
+<section><h2>Cara menghitung angka kredit</h2>
+<p>Sejak PermenPAN-RB 1/2023, angka kredit tidak lagi dikumpulkan dari butir kegiatan. Angka kredit diperoleh dari <b>konversi predikat kinerja</b> pada SKP: koefisien tahunan jenjang dikalikan persentase predikat.</p>
+<p class="rumus">Angka kredit = koefisien jenjang × persentase predikat × (jumlah bulan ÷ 12)</p>
+<p>Contoh: Ahli Pertama (koefisien 12,5) dengan predikat Baik (100%) selama setahun mendapat 12,5. Dengan predikat Sangat Baik (150%) mendapat 18,75. Untuk penilaian triwulan, hitung sepertiganya per tiga bulan: 3,125 untuk Baik. Hitung beberapa periode sekaligus di <a href="{akar}konversi-angka-kredit/">konversi predikat ke angka kredit</a>.</p></section>
+<section><h2>Syarat naik pangkat dan naik jenjang</h2>
+<div class="dua-kolom"><div><h3>Kenaikan pangkat</h3><ul>
+<li>Angka kredit kumulatif cukup untuk pangkat setingkat lebih tinggi.</li>
+<li>Paling singkat 2 tahun dalam pangkat terakhir.</li>
+<li>Predikat kinerja paling rendah Baik dalam 2 tahun terakhir.</li></ul></div>
+<div><h3>Kenaikan jenjang</h3><ul>
+<li>Angka kredit kumulatif cukup untuk jenjang berikutnya.</li>
+<li>Lulus uji kompetensi.</li>
+<li>Tersedia kebutuhan jabatan pada jenjang tujuan.</li>
+<li>Predikat kinerja paling rendah Baik dalam 1 tahun terakhir.</li></ul></div></div>
+<p>Sejak 1 Oktober 2025, usul kenaikan pangkat PNS bisa diajukan setiap bulan dengan TMT tanggal 1 (Peraturan BKN 4/2025). Kebutuhan angka kredit lengkap ada di <a href="{akar}tabel-angka-kredit/">tabel angka kredit</a>.</p></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Apakah sisa angka kredit terbawa setelah naik pangkat?", "Ya, selama masih di jenjang yang sama. Angka kredit dihitung kumulatif dalam satu jenjang, misalnya Ahli Madya butuh 150 untuk IV/b dan 300 untuk IV/c. Setelah naik jenjang, sisa angka kredit tidak dipakai lagi untuk kenaikan pangkat berikutnya."),
+        ("Naik jenjang dan naik pangkat jatuh bersamaan, mana dulu?", "Kenaikan jenjang diproses lebih dulu, lalu kenaikan pangkat memakai angka kredit yang sama. Contoh: Ahli Pertama III/b dengan angka kredit 100 naik jenjang ke Ahli Muda, kemudian naik pangkat ke III/c."),
+        ("Bagaimana bila saya punya ijazah lebih tinggi?", "Ijazah satu tingkat lebih tinggi yang belum pernah dinilai dapat diberi tambahan angka kredit sebesar 25% dari angka kredit kebutuhan kenaikan pangkat setingkat lebih tinggi, dengan predikat kinerja paling rendah Baik. Gelar perlu dicantumkan lebih dulu."),
+        ("Hasil di sini resmi?", "Tidak. Ini perkiraan untuk perencanaan. Angka kredit resmi ditetapkan dalam PAK oleh pejabat yang berwenang, dan kenaikan pangkat ditetapkan oleh BKN atau pejabat pembina kepegawaian.")])}
+{sumber("permenpan1", "bkn3", "panduan", "faq", "bkn4")}</section>"""
+    return {"slug": "", "judul": "Pangkatku: Kalkulator Angka Kredit dan Kenaikan Pangkat PNS",
+            "desk": "Hitung angka kredit jabatan fungsional dari predikat kinerja dan perkirakan kapan naik pangkat serta naik jenjang. Sesuai PermenPAN-RB 1/2023 dan Peraturan BKN 3/2023.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_konversi(akar):
+    alat = f"""
+<section class="alat alat-tunggal" data-alat="konversi" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Konversi predikat kinerja ke angka kredit</h1>
+  <p class="lede">Masukkan setiap periode penilaian, misalnya per triwulan atau per tahun. Angka kredit dihitung proporsional per bulan.</p></div>
+  <div class="periode-daftar" role="list"></div>
+  <p class="periode-jumlah">Jumlah angka kredit dari periode di atas: <b class="jumlah-ak">0</b></p>
+  <div class="tombol-baris"><button type="button" class="tombol tambah-periode">Tambah periode</button><button type="button" class="tombol tombol-teks isi-tahunan">Isi 4 triwulan tahun ini</button></div>
+  <div class="medan sempit"><label for="kv-awal">Angka kredit sebelumnya di jenjang ini</label><input id="kv-awal" type="text" inputmode="decimal" value="0"></div>
+  <div class="hasil-konversi" aria-live="polite"></div>
+</section>"""
+    isi = f"""
+{DUKUNG}
+<section><h2>Koefisien dan persentase predikat</h2>
+<div class="dua-kolom"><div class="tabel-wadah"><table><thead><tr><th>Jenjang</th><th class="angka">Koefisien per tahun</th></tr></thead><tbody>
+<tr><td>Ahli Utama</td><td class="angka">50</td></tr><tr><td>Ahli Madya</td><td class="angka">37,5</td></tr><tr><td>Ahli Muda</td><td class="angka">25</td></tr><tr><td>Ahli Pertama</td><td class="angka">12,5</td></tr>
+<tr><td>Penyelia</td><td class="angka">25</td></tr><tr><td>Mahir</td><td class="angka">12,5</td></tr><tr><td>Terampil</td><td class="angka">5</td></tr><tr><td>Pemula</td><td class="angka">3,75</td></tr></tbody></table></div>
+<div class="tabel-wadah"><table><thead><tr><th>Predikat kinerja</th><th class="angka">Persentase</th></tr></thead><tbody>
+<tr><td>Sangat Baik</td><td class="angka">150%</td></tr><tr><td>Baik</td><td class="angka">100%</td></tr><tr><td>Butuh Perbaikan</td><td class="angka">75%</td></tr><tr><td>Kurang</td><td class="angka">50%</td></tr><tr><td>Sangat Kurang</td><td class="angka">25%</td></tr></tbody></table></div></div>
+<p>Contoh penilaian triwulan untuk Ahli Muda dengan predikat Baik: 25 × 100% × 3/12 = 6,25 angka kredit per triwulan. Bila penilaian tahunan Sangat Baik: 25 × 150% = 37,5.</p></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Apakah penilaian periodik bisa langsung dikonversi?", "Bisa. Konversi predikat ke angka kredit dapat dihitung proporsional, baik periodik maupun tahunan. Kekurangan angka kredit juga dapat dikonversi per triwulan, tidak harus menunggu akhir tahun."),
+        ("Predikat sebelum diangkat ke jabatan fungsional dihitung?", "Menurut FAQ BKN, predikat kinerja sebelum diangkat ke jabatan fungsional dapat diperhitungkan dalam penetapan angka kredit setelah pegawai menduduki jabatan fungsional."),
+        ("Berapa batas angka kredit dari predikat?", "Persentase tertinggi adalah 150% dari koefisien, yaitu untuk predikat Sangat Baik.")])}
+{sumber("permenpan1", "bkn3", "panduan", "faq")}</section>"""
+    return {"slug": "konversi-angka-kredit/", "judul": "Konversi Predikat Kinerja ke Angka Kredit per Triwulan dan Tahunan | Pangkatku",
+            "desk": "Hitung angka kredit dari predikat kinerja SKP per triwulan atau per tahun untuk semua jenjang jabatan fungsional, lengkap dengan koefisien dan persentase predikat.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_tabel_ak(akar):
+    isi = f"""
+<section><h2>Kebutuhan angka kredit kumulatif</h2>
+<p>Angka di bawah adalah angka kredit kumulatif dalam satu jenjang. Contoh: Ahli Madya butuh 150 untuk naik dari IV/a ke IV/b, lalu 300 untuk naik ke IV/c, dan 450 untuk naik jenjang ke Ahli Utama.</p>
+<div class="tabel-wadah"><table class="tabel-ak"><thead><tr><th>Kategori</th><th>Jenjang</th><th>Golongan</th><th class="angka">Kenaikan pangkat</th><th class="angka">Kenaikan jenjang</th></tr></thead><tbody>
+<tr><td rowspan="4">Keahlian</td><td>Ahli Utama</td><td>IV/d sampai IV/e</td><td class="angka">200</td><td class="angka">-</td></tr>
+<tr><td>Ahli Madya</td><td>IV/a sampai IV/c</td><td class="angka">150</td><td class="angka">450</td></tr>
+<tr><td>Ahli Muda</td><td>III/c sampai III/d</td><td class="angka">100</td><td class="angka">200</td></tr>
+<tr><td>Ahli Pertama</td><td>III/a sampai III/b</td><td class="angka">50</td><td class="angka">100</td></tr>
+<tr><td rowspan="4">Keterampilan</td><td>Penyelia</td><td>III/c sampai III/d</td><td class="angka">100</td><td class="angka">-</td></tr>
+<tr><td>Mahir</td><td>III/a sampai III/b</td><td class="angka">50</td><td class="angka">100</td></tr>
+<tr><td>Terampil</td><td>II/b sampai II/d</td><td class="angka">20</td><td class="angka">60</td></tr>
+<tr><td>Pemula</td><td>II/a</td><td class="angka">15</td><td class="angka">15</td></tr>
+</tbody></table></div></section>
+<section><h2>Angka kredit di awal setiap pangkat</h2>
+<p>Karena dihitung kumulatif, angka kredit yang sudah dipakai untuk naik pangkat dalam jenjang yang sama tetap tercatat. Posisi awal setiap pangkat:</p>
+<div class="tabel-wadah"><table><thead><tr><th>Jenjang</th><th>Golongan</th><th class="angka">Angka kredit awal</th><th class="angka">Target berikutnya</th></tr></thead><tbody>
+<tr><td>Ahli Pertama</td><td>III/a</td><td class="angka">0</td><td class="angka">50 (ke III/b)</td></tr><tr><td>Ahli Pertama</td><td>III/b</td><td class="angka">50</td><td class="angka">100 (ke Ahli Muda)</td></tr>
+<tr><td>Ahli Muda</td><td>III/c</td><td class="angka">0</td><td class="angka">100 (ke III/d)</td></tr><tr><td>Ahli Muda</td><td>III/d</td><td class="angka">100</td><td class="angka">200 (ke Ahli Madya)</td></tr>
+<tr><td>Ahli Madya</td><td>IV/a</td><td class="angka">0</td><td class="angka">150 (ke IV/b)</td></tr><tr><td>Ahli Madya</td><td>IV/b</td><td class="angka">150</td><td class="angka">300 (ke IV/c)</td></tr>
+<tr><td>Ahli Madya</td><td>IV/c</td><td class="angka">300</td><td class="angka">450 (ke Ahli Utama)</td></tr><tr><td>Ahli Utama</td><td>IV/d</td><td class="angka">0</td><td class="angka">200 (ke IV/e)</td></tr>
+<tr><td>Terampil</td><td>II/b</td><td class="angka">0</td><td class="angka">20 (ke II/c)</td></tr><tr><td>Terampil</td><td>II/c</td><td class="angka">20</td><td class="angka">40 (ke II/d)</td></tr>
+<tr><td>Terampil</td><td>II/d</td><td class="angka">40</td><td class="angka">60 (ke Mahir)</td></tr><tr><td>Mahir</td><td>III/a</td><td class="angka">0</td><td class="angka">50 (ke III/b)</td></tr>
+<tr><td>Mahir</td><td>III/b</td><td class="angka">50</td><td class="angka">100 (ke Penyelia)</td></tr><tr><td>Penyelia</td><td>III/c</td><td class="angka">0</td><td class="angka">100 (ke III/d)</td></tr>
+</tbody></table></div></section>
+<section><h2>Berapa lama sampai naik pangkat?</h2>
+<p>Dengan predikat yang sama setiap tahun, lamanya bisa dihitung dari koefisien. Ahli Pertama butuh 50 angka kredit untuk III/b: dengan Baik (12,5 per tahun) butuh 4 tahun, dengan Sangat Baik (18,75 per tahun) sekitar 2 tahun 8 bulan. Hitung posisi Anda sendiri di <a href="{akar}">kalkulator kenaikan pangkat</a>.</p>
+<p>Periode kenaikan pangkat PNS sekarang setiap bulan, dengan TMT tanggal 1 (Peraturan BKN 4/2025, berlaku 1 Oktober 2025). Syarat waktu paling singkat 2 tahun dalam pangkat terakhir tetap berlaku.</p>
+{sumber("bkn3", "permenpan1", "faq", "bkn4")}</section>"""
+    return {"slug": "tabel-angka-kredit/", "judul": "Tabel Kebutuhan Angka Kredit Kenaikan Pangkat dan Jenjang Jabatan Fungsional | Pangkatku",
+            "desk": "Tabel angka kredit kumulatif untuk kenaikan pangkat dan jenjang semua jenjang jabatan fungsional menurut Peraturan BKN 3/2023, dengan contoh perhitungan.",
+            "jenis": "artikel", "alat": kepala_artikel("Tabel kebutuhan angka kredit", "Angka kredit kumulatif untuk naik pangkat dan naik jenjang jabatan fungsional, keahlian dan keterampilan."), "isi": isi}
+
+
+def h_kgb(akar):
+    alat = f"""
+<section class="alat alat-tunggal" data-alat="kgb" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Kenaikan gaji berkala (KGB)</h1>
+  <p class="lede">Isi golongan dan masa kerja golongan dari SK terakhir. Kami hitung gaji pokok sekarang, kapan KGB berikutnya, dan berapa gaji pokok barunya menurut PP 5/2024.</p></div>
+  <form class="isian isian-baris" autocomplete="off" onsubmit="return false">
+    <div class="medan"><label for="g-gol">Golongan</label><select id="g-gol">{opsi_gol()}</select></div>
+    <fieldset class="medan bt"><legend>Masa kerja golongan di SK</legend><div class="pasang">
+      <input id="g-mkg-t" type="number" inputmode="numeric" min="0" max="33" value="0" aria-label="Tahun"><span>tahun</span>
+      <input id="g-mkg-b" type="number" inputmode="numeric" min="0" max="11" value="0" aria-label="Bulan"><span>bulan</span></div></fieldset>
+    {bulan_tahun("g-tmt", "TMT SK tersebut", "SK KGB, SK kenaikan pangkat, atau SK CPNS.")}
+  </form>
+  <div class="hasil hasil-kgb" aria-live="polite"></div>
+</section>"""
+    isi = f"""
+{DUKUNG}
+<section><h2>Cara kerja kenaikan gaji berkala</h2>
+<p>Gaji pokok PNS ditentukan oleh golongan ruang dan masa kerja golongan (MKG). Kenaikan gaji berkala diberikan setiap kali MKG mencapai anak tangga berikutnya pada tabel gaji, umumnya setiap 2 tahun, dengan syarat penilaian kinerja paling rendah Baik. TMT KGB jatuh pada tanggal 1.</p>
+<p>Golongan I/a, III, dan IV naik pada MKG genap (0, 2, 4, dan seterusnya). Golongan I/b sampai I/d serta II/b sampai II/d mulai dari MKG 3 dan naik pada MKG ganjil. Golongan II/a naik pada MKG 1, lalu 3, 5, dan seterusnya. Daftar lengkapnya ada di <a href="{akar}tabel-gaji-pns/">tabel gaji PNS</a>.</p></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Apakah masa kerja golongan sama dengan masa kerja sejak CPNS?", "Tidak selalu. MKG bisa berbeda karena peninjauan masa kerja atau perpindahan golongan, misalnya dari golongan II ke III. Pakai angka MKG yang tertulis di SK terakhir."),
+        ("Bagaimana bila naik pangkat?", "Saat naik pangkat dalam golongan yang sama, MKG tetap berlanjut dan gaji pokok mengikuti kolom golongan yang baru. Masukkan golongan baru dan MKG di SK kenaikan pangkat untuk menghitung KGB berikutnya."),
+        ("Apakah gaji pokok naik pada 2026?", "Sampai Desember 2026 belum ada peraturan baru yang mengubah tabel gaji pokok, sehingga PP 5/2024 masih berlaku.")])}
+{sumber("pp5", "bkn1")}</section>"""
+    return {"slug": "kenaikan-gaji-berkala/", "judul": "Kalkulator Kenaikan Gaji Berkala (KGB) PNS 2026 Sesuai PP 5/2024 | Pangkatku",
+            "desk": "Hitung kapan kenaikan gaji berkala PNS berikutnya dan berapa gaji pokok barunya dari golongan dan masa kerja golongan, sesuai tabel PP 5/2024.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_tabel_gaji(akar):
+    def tabel(gols):
+        mkgs = sorted({m for g in gols for m, _ in GAJI[g]})
+        kepala = "".join(f'<th class="angka" scope="col" data-gol="{g}">{g}</th>' for g in gols)
+        baris = ""
+        for m in mkgs:
+            sel = ""
+            for g in gols:
+                v = dict(GAJI[g]).get(m)
+                sel += f'<td class="angka" data-gol="{g}">{rp(v) if v else ""}</td>'
+            baris += f'<tr data-mkg="{m}"><th scope="row">{m}</th>{sel}</tr>'
+        return f'<div class="tabel-wadah"><table class="tabel-gaji"><thead><tr><th scope="col">MKG</th>{kepala}</tr></thead><tbody>{baris}</tbody></table></div>'
+    alat = f"""
+<section class="alat alat-tunggal" data-alat="tabel-gaji" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Tabel gaji pokok PNS 2026</h1>
+  <p class="lede">Gaji pokok menurut golongan dan masa kerja golongan (MKG) berdasarkan PP 5/2024, yang sampai Desember 2026 masih berlaku.</p></div>
+  <form class="isian isian-baris" autocomplete="off" onsubmit="return false">
+    <div class="medan"><label for="t-gol">Golongan</label><select id="t-gol">{opsi_gol()}</select></div>
+    <div class="medan"><label for="t-mkg">Masa kerja golongan (tahun)</label><input id="t-mkg" type="number" inputmode="numeric" min="0" max="33" value="0"></div>
+  </form>
+  <div class="hasil hasil-gaji" aria-live="polite"></div>
+</section>"""
+    isi = f"""
+<section><h2>Golongan I (Juru)</h2>{tabel(GOL[0:4])}</section>
+<section><h2>Golongan II (Pengatur)</h2>{tabel(GOL[4:8])}</section>
+<section><h2>Golongan III (Penata)</h2>{tabel(GOL[8:12])}</section>
+<section><h2>Golongan IV (Pembina)</h2>{tabel(GOL[12:17])}</section>
+<section><h2>Catatan</h2>
+<p>Angka pada satu baris berlaku untuk MKG tersebut sampai MKG baris berikutnya. Contoh: III/a dengan MKG 3 tahun memakai gaji MKG 2, yaitu {rp(dict(GAJI['III/a'])[2])}. CPNS menerima 80% dari gaji pokok.</p>
+<p>Gaji pokok belum termasuk tunjangan keluarga, tunjangan pangan, tunjangan jabatan, dan tunjangan kinerja. Untuk menghitung gaji bersih dan PPh 21, pakai <a href="https://rahmat24434.github.io/hitungku/" target="_blank" rel="noopener">Hitungku</a>.</p>
+{sumber("pp5", "bkn1")}</section>"""
+    return {"slug": "tabel-gaji-pns/", "judul": "Tabel Gaji Pokok PNS 2026 Lengkap per Golongan dan Masa Kerja (PP 5/2024) | Pangkatku",
+            "desk": "Tabel lengkap gaji pokok PNS golongan I sampai IV untuk setiap masa kerja golongan menurut PP 5/2024 yang masih berlaku pada 2026.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_pensiun(akar):
+    bup = "".join(f'<option value="{u}"{" selected" if u == 58 else ""}>{u} tahun: {n}</option>' for u, n in [
+        (58, "pelaksana, pengawas, administrator, JF ahli pertama, ahli muda, keterampilan"), (60, "JPT, JF ahli madya, guru"), (65, "JF ahli utama, dosen"), (70, "profesor")])
+    alat = f"""
+<section class="alat alat-tunggal" data-alat="pensiun" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Kapan saya pensiun?</h1>
+  <p class="lede">Hitung tanggal batas usia pensiun, TMT pensiun, sisa masa kerja, dan perkiraan pensiun pokok. Isi NIP untuk mengisi tanggal lahir dan TMT CPNS sekaligus.</p></div>
+  <form class="isian" autocomplete="off" onsubmit="return false">
+    <div class="medan"><label for="p-nip">NIP (boleh dikosongkan)</label><input id="p-nip" type="text" inputmode="numeric" placeholder="18 angka" aria-describedby="p-nip-b"><p class="bantu" id="p-nip-b">NIP hanya dibaca di perangkat ini dan tidak dikirim ke mana pun.</p></div>
+    <div class="medan"><label for="p-lahir">Tanggal lahir</label><input id="p-lahir" type="date"></div>
+    <div class="medan"><label for="p-bup">Batas usia pensiun</label><select id="p-bup">{bup}</select></div>
+    {bulan_tahun("p-cpns", "TMT CPNS")}
+    <div class="medan"><label for="p-gol">Golongan sekarang</label><select id="p-gol">{opsi_gol()}</select></div>
+    <fieldset class="medan bt"><legend>Masa kerja golongan sekarang</legend><div class="pasang">
+      <input id="p-mkg" type="number" inputmode="numeric" min="0" max="33" value="0" aria-label="Tahun"><span>tahun</span></div></fieldset>
+  </form>
+  <div class="hasil hasil-pensiun" aria-live="polite"></div>
+</section>"""
+    isi = f"""
+{DUKUNG}
+<section><h2>Batas usia pensiun PNS</h2>
+<div class="tabel-wadah"><table><thead><tr><th>Jabatan</th><th class="angka">Batas usia</th></tr></thead><tbody>
+<tr><td>Pelaksana, pengawas, administrator</td><td class="angka">58 tahun</td></tr>
+<tr><td>Jabatan fungsional ahli pertama, ahli muda, dan keterampilan</td><td class="angka">58 tahun</td></tr>
+<tr><td>Jabatan pimpinan tinggi (utama, madya, pratama)</td><td class="angka">60 tahun</td></tr>
+<tr><td>Jabatan fungsional ahli madya</td><td class="angka">60 tahun</td></tr>
+<tr><td>Jabatan fungsional ahli utama</td><td class="angka">65 tahun</td></tr>
+<tr><td>Jabatan fungsional yang diatur undang-undang tersendiri (misalnya guru, dosen)</td><td class="angka">sesuai undang-undangnya</td></tr>
+</tbody></table></div>
+<p>PNS yang mencapai batas usia pensiun diberhentikan dengan hormat, dan pensiun diberikan mulai bulan berikutnya. Contoh: lahir 15 Mei 1970 dengan batas usia 58 tahun, mencapai batas usia pada 15 Mei 2028, sehingga TMT pensiun 1 Juni 2028.</p></section>
+<section><h2>Rumus pensiun pokok</h2>
+<p class="rumus">Pensiun pokok = 2,5% × masa kerja (tahun) × gaji pokok terakhir</p>
+<p>Hasilnya paling sedikit 40% dan paling banyak 75% dari gaji pokok terakhir, sehingga masa kerja 30 tahun atau lebih sudah mencapai batas 75%. Pensiun pokok terendah saat ini Rp1.748.100 (PP 8/2024). Hak pensiun karena batas usia mensyaratkan masa kerja untuk pensiun paling sedikit 10 tahun.</p>
+<p>Perkiraan di sini memakai tabel gaji yang berlaku sekarang dan menganggap golongan tidak berubah sampai pensiun. Penetapan resmi dilakukan BKN dan pembayarannya oleh Taspen.</p></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Bisakah pensiun lebih awal?", "Bisa melalui pemberhentian atas permintaan sendiri. Untuk tetap mendapat hak pensiun, PP 11/2017 mensyaratkan usia paling rendah 45 tahun dengan masa kerja paling sedikit 20 tahun."),
+        ("Apakah masa honorer dihitung?", "Masa kerja untuk pensiun dihitung sejak pengangkatan sebagai CPNS. Masa kerja lain hanya dihitung bila sudah ditetapkan melalui peninjauan masa kerja."),
+        ("Bagaimana dengan PPPK?", "UU 20/2023 juga memberi hak pensiun bagi PPPK, tetapi aturan pelaksananya mengikuti ketentuan tersendiri. Kalkulator ini memakai rumus pensiun PNS.")])}
+{sumber("uu20", "pp17", "uu11", "pp8", "pp5")}</section>"""
+    return {"slug": "pensiun-pns/", "judul": "Kalkulator Pensiun PNS: Batas Usia, TMT Pensiun, dan Perkiraan Pensiun Pokok | Pangkatku",
+            "desk": "Hitung kapan PNS pensiun menurut batas usia jabatan, TMT pensiun, sisa masa kerja, dan perkiraan pensiun pokok berdasarkan gaji pokok PP 5/2024.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_nip(akar):
+    alat = f"""
+<section class="alat alat-tunggal" data-alat="nip" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Arti NIP PNS dan PPPK</h1>
+  <p class="lede">Ketik 18 angka NIP untuk melihat tanggal lahir, TMT CPNS atau tahun pengangkatan, jenis kelamin, dan nomor urutnya.</p></div>
+  <form class="isian" autocomplete="off" onsubmit="return false">
+    <div class="medan"><label for="n-nip">NIP</label><input id="n-nip" type="text" inputmode="numeric" placeholder="Contoh: 198208112007101003" aria-describedby="n-nip-b"><p class="bantu" id="n-nip-b">Dibaca di perangkat ini saja.</p></div>
+  </form>
+  <div class="hasil hasil-nip" aria-live="polite"></div>
+</section>"""
+    isi = f"""
+<section><h2>Susunan 18 angka NIP</h2>
+<div class="nip-peta" aria-hidden="true"><span class="n1">19820811</span><span class="n2">200710</span><span class="n3">1</span><span class="n4">003</span></div>
+<div class="tabel-wadah"><table><thead><tr><th>Angka ke</th><th>Arti</th><th>Contoh</th></tr></thead><tbody>
+<tr><td>1 sampai 8</td><td>Tanggal lahir (tahun, bulan, tanggal)</td><td>19820811 = 11 Agustus 1982</td></tr>
+<tr><td>9 sampai 14</td><td>Tahun dan bulan TMT CPNS</td><td>200710 = Oktober 2007</td></tr>
+<tr><td>15</td><td>Jenis kelamin: 1 laki-laki, 2 perempuan</td><td>1 = laki-laki</td></tr>
+<tr><td>16 sampai 18</td><td>Nomor urut</td><td>003</td></tr>
+</tbody></table></div>
+<p>Pada NIP PPPK, angka ke-9 sampai ke-12 umumnya berisi tahun pengangkatan dan angka ke-13 sampai ke-14 berisi kode 21, sebagai pengganti bulan TMT CPNS.</p>
+<p>Dari NIP, Anda bisa langsung menghitung <a href="{akar}pensiun-pns/">tanggal pensiun</a>.</p></section>"""
+    return {"slug": "cek-nip/", "judul": "Arti NIP PNS dan PPPK: Cek Tanggal Lahir, TMT CPNS, dan Jenis Kelamin | Pangkatku",
+            "desk": "Baca arti 18 angka NIP PNS dan PPPK: tanggal lahir, TMT CPNS atau tahun pengangkatan, jenis kelamin, dan nomor urut. Diproses di perangkat Anda.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_skp(akar):
+    alat = f"""
+<section class="alat alat-skp" data-alat="skp" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Contoh SKP dan rencana hasil kerja</h1>
+  <p class="lede">Pilih jabatan untuk mendapat contoh rencana hasil kerja (RHK), indikator, target, rencana aksi, dan bukti dukung. Teksnya bisa langsung diubah, lalu disalin ke e-Kinerja atau dicetak.</p></div>
+  <form class="isian isian-baris" autocomplete="off" onsubmit="return false">
+    <div class="medan"><label for="s-jabatan">Jabatan</label><select id="s-jabatan"></select></div>
+    <div class="medan"><label for="s-unit">Unit kerja</label><input id="s-unit" type="text" placeholder="Contoh: Bidang Aplikasi Informatika"></div>
+    <div class="medan"><label for="s-tahun">Tahun</label><input id="s-tahun" type="number" inputmode="numeric" min="2023" max="2100"></div>
+    <div class="medan lebar"><label for="s-atasan">RHK atasan yang diintervensi</label><input id="s-atasan" type="text" placeholder="Salin dari SKP atasan langsung"></div>
+  </form>
+  <div class="tombol-baris"><button type="button" class="tombol tombol-utama salin-skp">Salin teks SKP</button><button type="button" class="tombol cetak-skp">Cetak</button></div>
+  <div class="skp-lembar" id="skp-lembar"></div>
+</section>"""
+    isi = f"""
+{DUKUNG}
+<section><h2>Cara menyusun rencana hasil kerja</h2>
+<ol>
+<li>Mulai dari SKP atasan langsung. Pilih RHK atasan yang Anda dukung, lalu turunkan menjadi hasil kerja Anda sendiri.</li>
+<li>Rumuskan RHK sebagai hasil, bukan kegiatan. Tulis "tersusunnya laporan uji kerentanan", bukan "melakukan pengujian".</li>
+<li>Beri ukuran untuk aspek kuantitas, kualitas, dan waktu. Biaya boleh ditambahkan bila relevan.</li>
+<li>Pastikan target bisa dibuktikan. Siapkan bukti dukung sejak awal, misalnya laporan, berita acara, atau tangkapan layar sistem.</li>
+<li>Diskusikan dengan atasan dalam dialog kinerja, lalu tetapkan SKP sebelum mengisi rencana aksi.</li>
+</ol></section>
+<section><h2>Perilaku kerja BerAKHLAK</h2>
+<p>Selain hasil kerja, SKP memuat perilaku kerja berdasarkan nilai dasar ASN BerAKHLAK. Atasan dapat menambahkan ekspektasi khusus untuk tiap nilai, misalnya "menanggapi permintaan layanan paling lama satu hari kerja" untuk nilai Berorientasi Pelayanan.</p>
+<div class="berakhlak"></div></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Berapa jumlah RHK yang ideal?", "Tidak ada angka baku. Yang penting setiap RHK mendukung RHK atasan dan bisa diukur. Tiga sampai lima RHK utama sudah lazim untuk jabatan fungsional dan pelaksana."),
+        ("Apa beda RHK utama dan tambahan?", "RHK utama mencerminkan prioritas tinggi dan diturunkan dari kinerja atasan. RHK tambahan berisi tugas berprioritas rendah atau penugasan di luar tugas pokok."),
+        ("Apakah contoh ini bisa langsung dipakai?", "Pakai sebagai titik awal. Sesuaikan angka target dengan kondisi unit kerja dan hasil dialog kinerja dengan atasan.")])}
+{sumber("permenpan6", "skpbkn")}</section>"""
+    return {"slug": "contoh-skp/", "judul": "Contoh SKP 2026: Rencana Hasil Kerja, Indikator, dan Target per Jabatan | Pangkatku",
+            "desk": "Contoh SKP model PermenPAN-RB 6/2022 untuk jabatan fungsional, pelaksana, dan struktural: RHK, indikator kinerja, target, rencana aksi, dan bukti dukung yang bisa diedit.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_tentang(akar):
+    isi = f"""<section><p>Pangkatku membantu PNS menghitung angka kredit, memperkirakan kenaikan pangkat dan jenjang, menghitung kenaikan gaji berkala, menghitung tanggal pensiun, membaca NIP, dan menyusun SKP.</p>
+<p>Hitungan mengikuti peraturan yang dicantumkan di setiap halaman dan diperbarui bila aturan berubah. Hasilnya perkiraan untuk perencanaan, bukan penetapan resmi. Penetapan angka kredit, kenaikan pangkat, gaji, dan pensiun tetap dilakukan oleh pejabat yang berwenang, BKN, dan Taspen.</p>
+<p>Pangkatku bukan situs resmi BKN atau instansi pemerintah mana pun. Pangkatku gratis dan tanpa iklan. Bila bermanfaat, Anda bisa <a href="{SAWERIA}" target="_blank" rel="noopener">mendukung lewat Saweria</a>. Huruf Archivo dipakai dengan lisensi SIL Open Font License.</p></section>"""
+    return {"slug": "tentang/", "judul": "Tentang Pangkatku", "desk": "Pangkatku adalah kalkulator angka kredit, kenaikan pangkat, gaji berkala, dan pensiun PNS yang gratis.",
+            "jenis": "artikel", "alat": kepala_artikel("Tentang Pangkatku", "Alat bantu karier PNS yang gratis dan tidak resmi."), "isi": isi}
+
+
+def h_privasi(akar):
+    isi = """<section><ul>
+<li>Semua hitungan berjalan di perangkat Anda. NIP, tanggal lahir, golongan, dan angka kredit tidak dikirim ke server.</li>
+<li>Isian terakhir disimpan di penyimpanan peramban perangkat Anda agar tidak perlu diketik ulang. Hapus data situs di pengaturan peramban untuk menghapusnya.</li>
+<li>Situs ini dihosting di GitHub Pages, yang dapat mencatat alamat IP pengunjung untuk keamanan layanannya.</li>
+</ul></section>"""
+    return {"slug": "privasi/", "judul": "Privasi | Pangkatku", "desk": "Hitungan Pangkatku berjalan di perangkat Anda dan tidak dikirim ke server.",
+            "jenis": "artikel", "alat": kepala_artikel("Privasi", "Ringkas: data Anda tetap di perangkat Anda."), "isi": isi}
+
+
+HALAMAN = [h_beranda, h_konversi, h_tabel_ak, h_kgb, h_tabel_gaji, h_pensiun, h_nip, h_skp, h_tentang, h_privasi]
+
+
+def kaki(akar):
+    alat = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("", "Kalkulator kenaikan pangkat"), ("konversi-angka-kredit/", "Konversi predikat ke angka kredit"),
+                                                                        ("tabel-angka-kredit/", "Tabel kebutuhan angka kredit"), ("kenaikan-gaji-berkala/", "Kenaikan gaji berkala"),
+                                                                        ("tabel-gaji-pns/", "Tabel gaji PNS 2026"), ("pensiun-pns/", "Kalkulator pensiun"), ("cek-nip/", "Arti NIP"), ("contoh-skp/", "Contoh SKP")])
+    info = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("tentang/", "Tentang"), ("privasi/", "Privasi")])
+    sdr = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{n}: {d[0].lower() + d[1:]}</a></li>' for u, n, d in SAUDARA)
+    return f"""
+<footer class="kaki"><div class="kaki-dalam">
+<div><h2>Pangkatku</h2><ul>{alat}</ul></div>
+<div><h2>Alat lain</h2><ul>{sdr}</ul></div>
+<div><h2>Info</h2><ul>{info}</ul><p>Gratis, tanpa iklan, dan bukan situs resmi pemerintah.</p><p><a href="{SAWERIA}" target="_blank" rel="noopener">Dukung di Saweria</a></p></div>
+</div></footer>"""
+
+
+def ld(h, url):
+    d = [{"@context": "https://schema.org", "@type": "WebApplication" if h["jenis"] == "alat" else "WebPage", "name": h["judul"].split(" | ")[0].split(": ")[0],
+          "url": url, "description": h["desk"], "inLanguage": "id"}]
+    if h["jenis"] == "alat":
+        d[0].update({"applicationCategory": "UtilitiesApplication", "operatingSystem": "Web, Android, iOS", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "isAccessibleForFree": True})
+    if h["slug"]:
+        d.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Pangkatku", "item": SITUS},
+            {"@type": "ListItem", "position": 2, "name": h["judul"].split(" | ")[0], "item": url}]})
+    return json.dumps(d if len(d) > 1 else d[0], ensure_ascii=False)
+
+
+def halaman(fn):
+    akar = "../" * fn("")["slug"].count("/")
+    h = fn(akar)
+    url = SITUS + h["slug"]
+    nav = "".join(f'<a href="{akar}{s}"{" aria-current=\"page\"" if s == h["slug"] else ""}>{n}</a>' for s, n in NAV)
+    cfg = json.dumps({"akar": akar, "sw": f"{akar}sw.js"})
+    return h["slug"], f"""<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(h["judul"])}</title>
+<meta name="description" content="{html.escape(h["desk"])}">
+<link rel="canonical" href="{url}">
+<meta name="theme-color" content="#17305C">
+<link rel="icon" href="{akar}assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{akar}assets/img/ikon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{akar}assets/img/ikon-180.png">
+<link rel="manifest" href="{akar}manifest.webmanifest">
+<link rel="preload" href="{akar}assets/fonts/archivo-narrow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{akar}assets/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{akar}assets/css/style.css?v={V['css']}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pangkatku">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="{html.escape(h["judul"].split(" | ")[0])}">
+<meta property="og:description" content="{html.escape(h["desk"])}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITUS}assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{ld(h, url)}</script>
+</head>
+<body>
+<a class="lewati" href="#isi-utama">Langsung ke isi</a>
+<header class="kepala-situs"><a class="merek" href="{akar}">{LOGO}<span>Pangkatku</span></a><nav class="navigasi" aria-label="Menu utama">{nav}</nav></header>
+<main id="isi-utama">
+{h["alat"]}
+<div class="isi">
+{h["isi"]}
+<section><h2>Alat gratis lainnya</h2>{saudara_html()}</section>
+</div>
+</main>
+{kaki(akar)}
+<script type="application/json" id="cfg">{cfg}</script>
+<script type="module" src="{akar}assets/js/app.js?v={V['app']}"></script>
+</body>
+</html>
+"""
+
+
+def bangun():
+    slugs = []
+    for fn in HALAMAN:
+        slug, isi = halaman(fn)
+        tulis(slug + "index.html", isi)
+        slugs.append(slug)
+    a = "/pangkatku/"
+    tulis("404.html", f"""<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halaman tidak ditemukan | Pangkatku</title><meta name="robots" content="noindex"><link rel="icon" href="{a}assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{a}assets/css/style.css?v={V['css']}"></head><body><header class="kepala-situs"><a class="merek" href="{a}">{LOGO}<span>Pangkatku</span></a></header>
+<main class="isi" style="padding-top:56px"><h1>Halaman ini tidak ada</h1><p class="lede">Mungkin tautannya salah ketik atau halamannya sudah dipindah.</p>
+<p><a class="tombol tombol-utama" href="{a}">Buka kalkulator kenaikan pangkat</a></p></main></body></html>
+""")
+    tulis("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+          "".join(f"  <url><loc>{SITUS}{s}</loc><lastmod>{HARI_INI}</lastmod></url>\n" for s in slugs) + "</urlset>\n")
+    tulis("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITUS}sitemap.xml\n")
+    tulis("manifest.webmanifest", json.dumps({
+        "name": "Pangkatku: angka kredit dan pangkat PNS", "short_name": "Pangkatku", "lang": "id",
+        "description": "Hitung angka kredit, kenaikan pangkat, gaji berkala, dan pensiun PNS.", "start_url": "./", "scope": "./", "display": "standalone",
+        "background_color": "#FFFFFF", "theme_color": "#17305C",
+        "icons": [{"src": "assets/img/ikon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "assets/img/ikon-512.png", "sizes": "512x512", "type": "image/png"},
+                  {"src": "assets/img/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False, indent=2))
+    inti = ["./", f"assets/css/style.css?v={V['css']}", "assets/img/favicon.svg", "manifest.webmanifest"] + [f"assets/js/{n}.js?v={V[n]}" for n in URUT] + \
+        [f"assets/fonts/{f}" for f in sorted(os.listdir(os.path.join(AKAR, "assets/fonts")))]
+    tulis("sw.js", baca("_src/sw.template.js").replace("__VERSI__", VERSI).replace("__INTI__", json.dumps(inti)))
+    print(f"{len(slugs)} halaman, versi {VERSI}")
+
+
+if __name__ == "__main__":
+    bangun()

@@ -9,8 +9,8 @@ SITUS = "https://rahmat24434.github.io/pangkatku/"
 SAWERIA = "https://saweria.co/raditsalju"
 HARI_INI = datetime.date.today().isoformat()
 SAUDARA = [
-    ("https://rahmat24434.github.io/bendaharaku/", "Bendaharaku", "Hitung pajak belanja dan honorarium"),
-    ("https://rahmat24434.github.io/suratku/", "Suratku", "Nota dinas, surat tugas, formulir cuti"),
+    ("https://rahmat24434.github.io/bendaharaku/", "Bendaharaku", "Pajak belanja, honorarium, dan perjalanan dinas"),
+    ("https://rahmat24434.github.io/suratku/", "Suratku", "Nota dinas, KAK, RAB, dan formulir cuti"),
     ("https://rahmat24434.github.io/hitungku/", "Hitungku", "Kalkulator gaji, PPh 21, dan THR"),
     ("https://rahmat24434.github.io/siapcpns/", "SiapCPNS", "Latihan soal dan simulasi CAT"),
     ("https://rahmat24434.github.io/alatku/", "Alatku", "Kompres PDF dan foto, ubah ukuran gambar"),
@@ -33,6 +33,13 @@ SUMBER = {
     "pp8": ("PP 8/2024 tentang Penetapan Pensiun Pokok Pensiunan PNS", "https://peraturan.bpk.go.id/Details/276760/pp-no-8-tahun-2024"),
     "permenpan6": ("PermenPAN-RB 6/2022 tentang Pengelolaan Kinerja Pegawai ASN", "https://www.peraturan.go.id/files/bn155-2022.pdf"),
     "skpbkn": ("BKN: Panduan Penyusunan SKP", "https://bkd.kalteng.go.id/wp-content/uploads/2023/10/Pengelolaan-Kinerja-ASN-Panduan-Penyusunan-SKP.pdf"),
+    "pp94": ("PP 94/2021 tentang Disiplin PNS", "https://peraturan.bpk.go.id/Details/177031/pp-no-94-tahun-2021"),
+    "pp11": ("PP 11/2017 tentang Manajemen PNS", "https://jdih.kemenkeu.go.id/FullText/2017/11TAHUN2017PP.pdf"),
+    "permenpan38": ("PermenPAN-RB 38/2017 tentang Standar Kompetensi Jabatan ASN", "https://peraturan.bpk.go.id/Details/132633/permen-pan-rb-no-38-tahun-2017"),
+    "uu25_2009": ("UU 25/2009 tentang Pelayanan Publik", "https://peraturan.bpk.go.id/Details/38748/uu-no-25-tahun-2009"),
+    "uu25_2004": ("UU 25/2004 tentang Sistem Perencanaan Pembangunan Nasional", "https://peraturan.bpk.go.id/Details/40694/uu-no-25-tahun-2004"),
+    "uu43": ("UU 43/2009 tentang Kearsipan", "https://peraturan.go.id/files/uu43-2009.pdf"),
+    "sebkn10": ("SE Kepala BKN 10/2024 tentang Pedoman Ujian Dinas dan UPKP dengan Metode CAT BKN", "https://cat.bkn.go.id/assets/doc/se_no_10_tahun_2024.pdf"),
 }
 
 
@@ -52,7 +59,7 @@ def sidik(b):
     return hashlib.sha1(b if isinstance(b, bytes) else b.encode()).hexdigest()[:10]
 
 
-URUT = ["angka", "data", "hitung", "skp", "app"]
+URUT = ["angka", "data", "hitung", "skp", "soal", "uji", "kinerja", "app"]
 V = {}
 for n in URUT:
     p = f"assets/js/{n}.js"
@@ -77,7 +84,7 @@ def rp(n):
 
 LOGO = ('<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="5" fill="#17305C"/>'
         '<path d="M9 25h18M9 19.5h18M9 14h18" stroke="#D8B25A" stroke-width="3.2" stroke-linecap="round"/><path d="M18 6.5 22 10.5h-8z" fill="#D8B25A"/></svg>')
-NAV = [("", "Angka kredit"), ("kenaikan-gaji-berkala/", "Gaji berkala"), ("pensiun-pns/", "Pensiun"), ("contoh-skp/", "SKP")]
+NAV = [("", "Angka kredit"), ("kenaikan-gaji-berkala/", "Gaji berkala"), ("pensiun-pns/", "Pensiun"), ("contoh-skp/", "SKP"), ("rencana-aksi-e-kinerja/", "e-Kinerja"), ("latihan-uji-kompetensi/", "Latihan soal")]
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 
 
@@ -158,7 +165,7 @@ def h_beranda(akar):
 <li>Predikat kinerja paling rendah Baik dalam 2 tahun terakhir.</li></ul></div>
 <div><h3>Kenaikan jenjang</h3><ul>
 <li>Angka kredit kumulatif cukup untuk jenjang berikutnya.</li>
-<li>Lulus uji kompetensi.</li>
+<li>Lulus <a href="{akar}latihan-uji-kompetensi/">uji kompetensi</a>.</li>
 <li>Tersedia kebutuhan jabatan pada jenjang tujuan.</li>
 <li>Predikat kinerja paling rendah Baik dalam 1 tahun terakhir.</li></ul></div></div>
 <p>Sejak 1 Oktober 2025, usul kenaikan pangkat PNS bisa diajukan setiap bulan dengan TMT tanggal 1 (Peraturan BKN 4/2025). Kebutuhan angka kredit lengkap ada di <a href="{akar}tabel-angka-kredit/">tabel angka kredit</a>.</p></section>
@@ -394,7 +401,7 @@ def h_skp(akar):
 <li>Rumuskan RHK sebagai hasil, bukan kegiatan. Tulis "tersusunnya laporan uji kerentanan", bukan "melakukan pengujian".</li>
 <li>Beri ukuran untuk aspek kuantitas, kualitas, dan waktu. Biaya boleh ditambahkan bila relevan.</li>
 <li>Pastikan target bisa dibuktikan. Siapkan bukti dukung sejak awal, misalnya laporan, berita acara, atau tangkapan layar sistem.</li>
-<li>Diskusikan dengan atasan dalam dialog kinerja, lalu tetapkan SKP sebelum mengisi rencana aksi.</li>
+<li>Diskusikan dengan atasan dalam dialog kinerja, lalu tetapkan SKP sebelum mengisi <a href="{akar}rencana-aksi-e-kinerja/">rencana aksi</a>.</li>
 </ol></section>
 <section><h2>Perilaku kerja BerAKHLAK</h2>
 <p>Selain hasil kerja, SKP memuat perilaku kerja berdasarkan nilai dasar ASN BerAKHLAK. Atasan dapat menambahkan ekspektasi khusus untuk tiap nilai, misalnya "menanggapi permintaan layanan paling lama satu hari kerja" untuk nilai Berorientasi Pelayanan.</p>
@@ -409,8 +416,182 @@ def h_skp(akar):
             "jenis": "alat", "alat": alat, "isi": isi}
 
 
+def alat_uji(h1, lede, preset):
+    return f"""
+<section class="alat alat-tunggal alat-uji" data-alat="uji" data-preset="{preset}" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">{h1}</h1><p class="lede">{lede}</p></div>
+  <div class="uji-panggung"><p class="bantu">Memuat soal…</p></div>
+  <p class="sr uji-umum" aria-live="polite"></p>
+</section>"""
+
+
+KOMPETENSI = ["Integritas", "Kerja sama", "Komunikasi", "Orientasi pada hasil", "Pelayanan publik", "Pengembangan diri dan orang lain", "Mengelola perubahan", "Pengambilan keputusan"]
+
+
+def h_uji_kompetensi(akar):
+    alat = alat_uji("Latihan soal uji kompetensi ASN",
+                    "Latihan dengan pembahasan dan dasar hukum: peraturan kepegawaian, disiplin, SKP dan angka kredit, pelayanan publik, serta soal situasional manajerial dan sosial kultural bernilai 1 sampai 4.",
+                    "uji-kompetensi")
+    isi = f"""
+{DUKUNG}
+<section><h2>Apa yang diuji</h2>
+<p>Standar kompetensi jabatan ASN terdiri atas kompetensi teknis, manajerial, dan sosial kultural. Kompetensi teknis berbeda untuk tiap jabatan, jadi pelajari standar kompetensi dan pedoman uji dari instansi pembina jabatan fungsional Anda.</p>
+<p>Latihan di halaman ini mencakup bagian yang berlaku untuk semua ASN: peraturan kepegawaian, kinerja dan angka kredit, pelayanan publik, serta soal situasional untuk delapan kompetensi manajerial dan satu kompetensi sosial kultural.</p>
+<div class="dua-kolom"><div><h3>Kompetensi manajerial</h3><ul>{"".join(f"<li>{k}</li>" for k in KOMPETENSI)}</ul></div>
+<div><h3>Kompetensi sosial kultural</h3><ul><li>Perekat bangsa</li></ul><p>Setiap kompetensi manajerial dan sosial kultural punya lima level. Makin tinggi jenjang jabatan, makin tinggi level yang dipersyaratkan.</p></div></div></section>
+<section><h2>Cara menjawab soal situasional</h2>
+<ul>
+<li>Semua pilihan tampak masuk akal karena nilainya berjenjang dari 1 sampai 4, bukan benar atau salah. Pada seleksi kompetensi PPPK, misalnya, setiap pilihan soal manajerial dan sosial kultural juga dinilai 1 sampai 4.</li>
+<li>Pilihan bernilai tinggi biasanya menyelesaikan masalah sampai tuntas, sesuai aturan, dan tetap menjaga hubungan kerja.</li>
+<li>Pilihan yang menunggu, menghindar, atau melempar masalah kepada orang lain biasanya bernilai rendah.</li>
+<li>Baca pembahasannya, termasuk untuk soal yang sudah benar, agar terbiasa dengan pola penilaiannya.</li>
+</ul>
+<p>Menghadapi ujian dinas atau ujian penyesuaian kenaikan pangkat? Lihat <a href="{akar}latihan-soal-ujian-dinas/">latihan soal ujian dinas</a> beserta susunan tes dan nilai ambang batasnya.</p></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Apakah ini soal resmi atau bocoran?", "Bukan. Soal disusun sendiri dari peraturan yang disebut di setiap pembahasan, untuk melatih pemahaman aturan. Kisi-kisi dan soal resmi hanya berasal dari penyelenggara ujian."),
+        ("Mengapa soal situasional tidak punya jawaban salah?", "Setiap pilihan mencerminkan tingkat kompetensi yang berbeda. Nilai 4 untuk tindakan yang paling efektif dan nilai 1 untuk yang paling kurang efektif."),
+        ("Apakah hasil latihan tersimpan?", "Lima hasil terakhir disimpan di peramban perangkat Anda dan tidak dikirim ke server.")])}
+{sumber("uu20", "pp94", "pp11", "permenpan6", "permenpan1", "permenpan38", "uu25_2009", "uu25_2004", "uu43")}</section>"""
+    return {"slug": "latihan-uji-kompetensi/", "judul": "Latihan Soal Uji Kompetensi ASN dengan Pembahasan: Manajerial, Sosial Kultural, dan Kepegawaian | Pangkatku",
+            "desk": "Latihan soal uji kompetensi PNS dan PPPK dengan pembahasan dan dasar hukum: UU ASN 20/2023, disiplin PNS, SKP, angka kredit, pelayanan publik, serta soal situasional bernilai 1 sampai 4.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def tabel_ujian(baris):
+    return '<div class="tabel-wadah"><table><thead><tr><th>Tes</th><th>Materi</th><th class="angka">Soal</th><th class="angka">Nilai maksimal</th><th class="angka">Ambang batas</th></tr></thead><tbody>' + \
+        "".join(f'<tr><td><b>{a}</b></td><td>{b}</td><td class="angka">{c}</td><td class="angka">{d}</td><td class="angka">{e}</td></tr>' for a, b, c, d, e in baris) + "</tbody></table></div>"
+
+
+def h_ujian_dinas(akar):
+    alat = alat_uji("Latihan soal ujian dinas dan UPKP",
+                    "Berlatih materi tes pengetahuan umum ujian dinas: peraturan kepegawaian, perencanaan pembangunan, pelayanan publik, kearsipan, dan literasi digital. Nilainya dihitung seperti CAT BKN: jawaban benar bernilai 5.",
+                    "ujian-dinas")
+    twk = "Pancasila, UUD 1945, sejarah Indonesia, bahasa Indonesia"
+    tsi = "Renstra instansi atau sistem perencanaan pembangunan daerah, susunan organisasi dan tata kerja (SOTK)"
+    isi = f"""
+{DUKUNG}
+<section><h2>Ujian Dinas Tingkat I</h2>
+<p>Untuk PNS berpangkat Pengatur Tingkat I (II/d) yang akan naik ke Penata Muda (III/a). Terdiri atas 100 soal dengan waktu 90 menit.</p>
+{tabel_ujian([("TWK", twk, 40, 200, 100), ("TPU", "Sistem perencanaan pembangunan nasional, peraturan kepegawaian, pelayanan publik, perkantoran, literasi digital", 40, 200, 75), ("TSI", tsi, 20, 100, 35)])}</section>
+<section><h2>Ujian Dinas Tingkat II</h2>
+<p>Untuk PNS berpangkat Penata Tingkat I (III/d) yang akan naik ke Pembina (IV/a). Tes CAT terdiri atas 130 soal dengan waktu 120 menit, lalu ada penilaian makalah.</p>
+{tabel_ujian([("TWK", twk, 40, 200, 100), ("TPU", "Sistem perencanaan pembangunan nasional, peraturan kepegawaian, tata kelola pemerintahan yang baik, kebijakan publik, pelayanan publik, literasi digital", 50, 250, 90), ("TPM", "Manajemen", 20, 100, 35), ("TSI", tsi, 20, 100, 40)])}
+<p class="rumus">Nilai akhir = 60% × (nilai CAT ÷ 6,5) + 40% × nilai makalah. Nilai ambang batasnya 70.</p></section>
+<section><h2>Ujian penyesuaian kenaikan pangkat (UPKP)</h2>
+<p>Untuk PNS yang memperoleh ijazah lebih tinggi daripada tingkat pangkat dan golongannya, agar pangkatnya disesuaikan dengan ijazah terakhir. Terdiri atas 100 soal dengan waktu 90 menit. Nilai ambang batasnya ditetapkan pejabat pembina kepegawaian instansi penyelenggara dan diumumkan sebelum ujian.</p>
+<div class="tabel-wadah"><table><thead><tr><th>Tes</th><th class="angka">Ijazah SMP atau SMA</th><th class="angka">Ijazah D3 sampai S3</th></tr></thead><tbody>
+<tr><td><b>TWK</b>: {twk}</td><td class="angka">40</td><td class="angka">30</td></tr>
+<tr><td><b>TKT</b>: perkantoran, peraturan kepegawaian, pelayanan publik, tata kelola pemerintahan, kebijakan publik</td><td class="angka">30</td><td class="angka">25</td></tr>
+<tr><td><b>TSI</b>: {tsi}</td><td class="angka">30</td><td class="angka">30</td></tr>
+<tr><td><b>TKP</b>: bahasa Inggris dan literasi digital</td><td class="angka">–</td><td class="angka">15</td></tr></tbody></table></div>
+<p>Singkatan: TWK tes wawasan kebangsaan, TPU tes pengetahuan umum, TPM tes pengetahuan manajerial, TSI tes substansi instansi, TKT tes kompetensi teknis, TKP tes kompetensi penunjang.</p></section>
+<section><h2>Cara memakai latihan ini</h2>
+<ul>
+<li>Latihan di halaman ini mencakup sebagian besar materi TPU dan TKT: peraturan kepegawaian, perencanaan pembangunan, pelayanan publik, kearsipan, dan literasi digital.</li>
+<li>Untuk soal Pancasila, UUD 1945, dan wawasan kebangsaan, gunakan <a href="https://rahmat24434.github.io/siapcpns/" target="_blank" rel="noopener">latihan TWK di SiapCPNS</a>.</li>
+<li>TSI bergantung pada instansi. Pelajari Renstra dan peraturan tentang susunan organisasi dan tata kerja instansi Anda.</li>
+<li>Pakai mode simulasi untuk membiasakan diri dengan batas waktu.</li>
+</ul></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Bagaimana penilaian ujian dinas dengan CAT BKN?", "Setiap jawaban benar bernilai 5, sedangkan jawaban salah atau kosong bernilai 0. Peserta harus mencapai nilai ambang batas yang ditentukan."),
+        ("Apakah soal di sini sama dengan soal ujian?", "Tidak. Soal disusun sendiri dari peraturan yang menjadi materi ujian, dengan pembahasan dan dasar hukumnya."),
+        ("Di mana jadwal dan pendaftaran ujian dinas?", "Ujian diselenggarakan oleh instansi masing-masing bersama BKN. Tanyakan jadwal dan syaratnya kepada unit kepegawaian instansi Anda.")])}
+{sumber("sebkn10", "uu20", "pp94", "pp11", "uu25_2009", "uu25_2004", "uu43")}</section>"""
+    return {"slug": "latihan-soal-ujian-dinas/", "judul": "Latihan Soal Ujian Dinas Tingkat I dan II serta UPKP dengan Pembahasan | Pangkatku",
+            "desk": "Latihan soal ujian dinas PNS dan UPKP dengan pembahasan dan dasar hukum, plus susunan tes, jumlah soal, dan nilai ambang batas sesuai SE Kepala BKN 10/2024.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_rencana_aksi(akar):
+    alat = f"""
+<section class="alat alat-tunggal alat-ra" data-alat="rencana-aksi" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Rencana aksi e-Kinerja</h1>
+  <p class="lede">Turunkan rencana hasil kerja di SKP menjadi rencana aksi per triwulan atau per bulan, lengkap dengan target periode dan bukti dukung. Teksnya bisa diubah, lalu disalin ke e-Kinerja atau dicetak.</p></div>
+  <form class="isian isian-baris" autocomplete="off" onsubmit="return false">
+    <div class="medan"><label for="ra-jabatan">Jabatan</label><select id="ra-jabatan"></select></div>
+    <div class="medan"><label for="ra-periode">Periode rencana aksi</label><select id="ra-periode"><option value="triwulan">Triwulan</option><option value="bulan">Bulanan</option></select></div>
+    <div class="medan"><label for="ra-tahun">Tahun</label><input id="ra-tahun" type="number" inputmode="numeric" min="2023" max="2100"></div>
+  </form>
+  <p class="ra-catatan bantu"></p>
+  <div class="tombol-baris"><button type="button" class="tombol tombol-utama salin-ra">Salin tabel</button><button type="button" class="tombol cetak-ra">Cetak</button><a class="tombol tombol-teks" href="{akar}laporan-harian-asn/">Catat laporan harian</a></div>
+  <div class="skp-lembar ra-lembar" id="ra-lembar"></div>
+</section>"""
+    isi = f"""
+{DUKUNG}
+<section><h2>Dari SKP ke rencana aksi</h2>
+<ol>
+<li>Tetapkan SKP lebih dulu: rencana hasil kerja, indikator, dan target tahunan. Bila perlu, mulai dari <a href="{akar}contoh-skp/">contoh SKP</a>; perubahan Anda di sana otomatis dipakai di halaman ini.</li>
+<li>Pecah setiap rencana hasil kerja menjadi langkah kerja per periode. Ikuti periode yang ditetapkan instansi Anda, bulanan atau triwulanan.</li>
+<li>Tulis rencana aksi sebagai kegiatan yang menghasilkan sesuatu, misalnya "menguji dua aplikasi dan menyusun laporannya", bukan "melaksanakan tugas".</li>
+<li>Tentukan bukti dukung sejak awal agar mudah diunggah saat mengisi realisasi di akhir periode.</li>
+<li>Catat aktivitas di <a href="{akar}laporan-harian-asn/">laporan harian</a> agar realisasi setiap periode tinggal disalin dari rekapnya.</li>
+</ol></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Apa beda rencana hasil kerja dan rencana aksi?", "Rencana hasil kerja adalah hasil yang ingin dicapai dalam setahun. Rencana aksi adalah langkah untuk mencapainya dalam setiap periode."),
+        ("Bagaimana bila target tidak bisa dibagi rata?", "Ubah angka target di tabel sesuai jadwal kerja yang sebenarnya. Misalnya, bila pengujian aplikasi baru dimulai triwulan II, target triwulan I bisa dikosongkan."),
+        ("Apakah rencana aksi ini langsung masuk ke e-Kinerja?", "Tidak. Pangkatku tidak terhubung ke e-Kinerja. Salin teksnya lalu tempelkan di e-Kinerja atau aplikasi kinerja instansi Anda.")])}
+{sumber("permenpan6", "skpbkn")}</section>"""
+    return {"slug": "rencana-aksi-e-kinerja/", "judul": "Contoh Rencana Aksi e-Kinerja per Triwulan dan per Bulan untuk SKP | Pangkatku",
+            "desk": "Susun rencana aksi SKP untuk e-Kinerja per triwulan atau per bulan dari rencana hasil kerja, lengkap dengan target periode dan bukti dukung. Bisa diedit, disalin, dan dicetak.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_harian(akar):
+    alat = f"""
+<section class="alat alat-tunggal alat-harian" data-alat="harian" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Laporan harian ASN</h1>
+  <p class="lede">Catat aktivitas harian per rencana hasil kerja, lalu rekap per bulan untuk mengisi realisasi rencana aksi dan bukti dukung. Bisa disalin, diunduh sebagai CSV, atau dicetak beserta tanda tangan atasan.</p></div>
+  <div class="harian-atas">
+    <form class="isian harian-form" autocomplete="off" onsubmit="return false">
+      <div class="medan"><label for="h-jabatan">Jabatan</label><select id="h-jabatan"></select></div>
+      <div class="harian-waktu">
+        <div class="medan"><label for="h-tgl">Tanggal</label><input id="h-tgl" type="date"></div>
+        <div class="medan"><label for="h-mulai">Mulai</label><input id="h-mulai" type="time" step="300"></div>
+        <div class="medan"><label for="h-selesai">Selesai</label><input id="h-selesai" type="time" step="300"></div>
+      </div>
+      <div class="medan"><label for="h-rhk">Terkait rencana hasil kerja</label><select id="h-rhk"></select></div>
+      <div class="medan"><label for="h-uraian">Uraian aktivitas</label><input id="h-uraian" type="text" maxlength="300" placeholder="Contoh: Menguji kerentanan aplikasi kepegawaian">
+        <div class="chip-wadah" role="group" aria-label="Saran uraian aktivitas"></div></div>
+      <div class="medan"><label for="h-hasil">Hasil atau keluaran <span class="opsional">(boleh dikosongkan)</span></label><input id="h-hasil" type="text" maxlength="200" placeholder="Contoh: 1 laporan hasil uji"></div>
+      <p class="peringatan" data-galat role="alert" hidden></p>
+      <div class="tombol-baris"><button type="button" class="tombol tombol-utama h-simpan">Tambah aktivitas</button><button type="button" class="tombol tombol-teks h-batal" hidden>Batal mengubah</button></div>
+    </form>
+    <div class="harian-hari"><h2 class="harian-judul-hari">Aktivitas</h2><ol class="harian-daftar"></ol><p class="harian-total"></p></div>
+  </div>
+  <div class="harian-rekap">
+    <div class="rekap-kepala"><h2>Rekap bulanan</h2>
+      <div class="pasang"><label class="sr" for="h-bulan">Bulan</label><select id="h-bulan"></select><label class="sr" for="h-tahun">Tahun</label><input id="h-tahun" type="number" inputmode="numeric" min="2023" max="2100"></div></div>
+    <div class="rekap-isi"></div>
+    <div class="tombol-baris"><button type="button" class="tombol tombol-utama salin-rekap">Salin rekap</button><button type="button" class="tombol unduh-csv">Unduh CSV</button><button type="button" class="tombol cetak-harian">Cetak laporan bulanan</button></div>
+  </div>
+  <details class="per-tahun identitas"><summary>Identitas untuk laporan cetak</summary><div class="isian isian-baris profil-isian"></div></details>
+  <div class="cadangan"><p>Catatan tersimpan di peramban perangkat ini dan tidak dikirim ke server. Unduh cadangan secara berkala agar tidak hilang.</p>
+    <div class="tombol-baris"><button type="button" class="tombol unduh-cadangan">Unduh cadangan</button><label class="tombol">Pulihkan dari cadangan<input type="file" class="pulihkan sr" accept=".json,application/json"></label></div>
+    <p class="cadangan-info bantu" role="status"></p></div>
+  <div class="lembar-cetak"></div>
+</section>"""
+    isi = f"""
+{DUKUNG}
+<section><h2>Menulis uraian aktivitas yang baik</h2>
+<ul>
+<li>Mulai dengan kata kerja dan sebut objeknya, misalnya "menyusun laporan uji kerentanan aplikasi kepegawaian".</li>
+<li>Catat hasil yang bisa dibuktikan: jumlah dokumen, berita acara, atau tangkapan layar.</li>
+<li>Kaitkan setiap aktivitas dengan rencana hasil kerja agar rekap bulanan langsung menjadi bahan realisasi <a href="{akar}rencana-aksi-e-kinerja/">rencana aksi</a>.</li>
+<li>Isi jam mulai dan selesai apa adanya. Aktivitas yang jamnya bertumpang akan ditandai.</li>
+</ul>
+<p>Sebagian instansi meminta catatan aktivitas harian, misalnya untuk perhitungan tunjangan. Bila instansi Anda tidak memintanya, catatan harian tetap berguna sebagai bahan realisasi dan bukti dukung di akhir periode.</p></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Di mana catatan saya disimpan?", "Di penyimpanan peramban perangkat Anda, bukan di server. Catatan hilang bila data situs dihapus, jadi unduh cadangan secara berkala."),
+        ("Bisakah dipakai di ponsel dan komputer sekaligus?", "Catatan tidak tersinkron otomatis. Unduh cadangan di satu perangkat, lalu pulihkan di perangkat lain."),
+        ("Apakah format cetaknya resmi?", "Bukan format resmi. Sesuaikan dengan format yang diminta instansi Anda. Rekap juga bisa disalin atau diunduh sebagai CSV untuk diolah di Excel.")])}
+{sumber("permenpan6")}</section>"""
+    return {"slug": "laporan-harian-asn/", "judul": "Laporan Harian ASN: Catat Aktivitas, Rekap Bulanan, dan Cetak | Pangkatku",
+            "desk": "Catat aktivitas harian PNS dan PPPK per rencana hasil kerja, hitung jam kerja, lalu rekap dan cetak laporan bulanan untuk e-Kinerja. Catatan tersimpan di perangkat Anda.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
 def h_tentang(akar):
-    isi = f"""<section><p>Pangkatku membantu PNS menghitung angka kredit, memperkirakan kenaikan pangkat dan jenjang, menghitung kenaikan gaji berkala, menghitung tanggal pensiun, membaca NIP, dan menyusun SKP.</p>
+    isi = f"""<section><p>Pangkatku membantu PNS menghitung angka kredit, memperkirakan kenaikan pangkat dan jenjang, menghitung kenaikan gaji berkala, menghitung tanggal pensiun, membaca NIP, menyusun SKP, rencana aksi, dan laporan harian, serta berlatih soal uji kompetensi dan ujian dinas.</p>
 <p>Hitungan mengikuti peraturan yang dicantumkan di setiap halaman dan diperbarui bila aturan berubah. Hasilnya perkiraan untuk perencanaan, bukan penetapan resmi. Penetapan angka kredit, kenaikan pangkat, gaji, dan pensiun tetap dilakukan oleh pejabat yang berwenang, BKN, dan Taspen.</p>
 <p>Pangkatku bukan situs resmi BKN atau instansi pemerintah mana pun. Pangkatku gratis dan tanpa iklan. Bila bermanfaat, Anda bisa <a href="{SAWERIA}" target="_blank" rel="noopener">mendukung lewat Saweria</a>. Huruf Archivo dipakai dengan lisensi SIL Open Font License.</p></section>"""
     return {"slug": "tentang/", "judul": "Tentang Pangkatku", "desk": "Pangkatku adalah kalkulator angka kredit, kenaikan pangkat, gaji berkala, dan pensiun PNS yang gratis.",
@@ -419,7 +600,7 @@ def h_tentang(akar):
 
 def h_privasi(akar):
     isi = """<section><ul>
-<li>Semua hitungan berjalan di perangkat Anda. NIP, tanggal lahir, golongan, dan angka kredit tidak dikirim ke server.</li>
+<li>Semua hitungan berjalan di perangkat Anda. NIP, tanggal lahir, golongan, angka kredit, catatan laporan harian, dan hasil latihan soal tidak dikirim ke server.</li>
 <li>Isian terakhir disimpan di penyimpanan peramban perangkat Anda agar tidak perlu diketik ulang. Hapus data situs di pengaturan peramban untuk menghapusnya.</li>
 <li>Situs ini dihosting di GitHub Pages, yang dapat mencatat alamat IP pengunjung untuk keamanan layanannya.</li>
 </ul></section>"""
@@ -427,13 +608,15 @@ def h_privasi(akar):
             "jenis": "artikel", "alat": kepala_artikel("Privasi", "Ringkas: data Anda tetap di perangkat Anda."), "isi": isi}
 
 
-HALAMAN = [h_beranda, h_konversi, h_tabel_ak, h_kgb, h_tabel_gaji, h_pensiun, h_nip, h_skp, h_tentang, h_privasi]
+HALAMAN = [h_beranda, h_konversi, h_tabel_ak, h_kgb, h_tabel_gaji, h_pensiun, h_nip, h_skp, h_rencana_aksi, h_harian, h_uji_kompetensi, h_ujian_dinas, h_tentang, h_privasi]
 
 
 def kaki(akar):
     alat = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("", "Kalkulator kenaikan pangkat"), ("konversi-angka-kredit/", "Konversi predikat ke angka kredit"),
                                                                         ("tabel-angka-kredit/", "Tabel kebutuhan angka kredit"), ("kenaikan-gaji-berkala/", "Kenaikan gaji berkala"),
-                                                                        ("tabel-gaji-pns/", "Tabel gaji PNS 2026"), ("pensiun-pns/", "Kalkulator pensiun"), ("cek-nip/", "Arti NIP"), ("contoh-skp/", "Contoh SKP")])
+                                                                        ("tabel-gaji-pns/", "Tabel gaji PNS 2026"), ("pensiun-pns/", "Kalkulator pensiun"), ("cek-nip/", "Arti NIP"), ("contoh-skp/", "Contoh SKP"),
+                                                                        ("rencana-aksi-e-kinerja/", "Rencana aksi e-Kinerja"), ("laporan-harian-asn/", "Laporan harian ASN"),
+                                                                        ("latihan-uji-kompetensi/", "Latihan uji kompetensi"), ("latihan-soal-ujian-dinas/", "Latihan ujian dinas")])
     info = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("tentang/", "Tentang"), ("privasi/", "Privasi")])
     sdr = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{n}: {d[0].lower() + d[1:]}</a></li>' for u, n, d in SAUDARA)
     return f"""
@@ -526,7 +709,7 @@ def bangun():
     tulis("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITUS}sitemap.xml\n")
     tulis("manifest.webmanifest", json.dumps({
         "name": "Pangkatku: angka kredit dan pangkat PNS", "short_name": "Pangkatku", "lang": "id",
-        "description": "Hitung angka kredit, kenaikan pangkat, gaji berkala, dan pensiun PNS.", "start_url": "./", "scope": "./", "display": "standalone",
+        "description": "Hitung angka kredit, kenaikan pangkat, gaji berkala, dan pensiun PNS; susun SKP, rencana aksi, dan laporan harian; latihan soal uji kompetensi.", "start_url": "./", "scope": "./", "display": "standalone",
         "background_color": "#FFFFFF", "theme_color": "#17305C",
         "icons": [{"src": "assets/img/ikon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "assets/img/ikon-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "assets/img/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False, indent=2))

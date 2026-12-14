@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Harian ASN: Catat Aktivitas, Rekap Bulanan, dan Cetak | Pangkatku</title>
+<meta name="description" content="Catat aktivitas harian PNS dan PPPK per rencana hasil kerja, hitung jam kerja, lalu rekap dan cetak laporan bulanan untuk e-Kinerja. Catatan tersimpan di perangkat Anda.">
+<link rel="canonical" href="https://rahmat24434.github.io/pangkatku/laporan-harian-asn/">
+<meta name="theme-color" content="#17305C">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/img/ikon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/img/ikon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="../assets/fonts/archivo-narrow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css?v=11ec984916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pangkatku">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Laporan Harian ASN: Catat Aktivitas, Rekap Bulanan, dan Cetak">
+<meta property="og:description" content="Catat aktivitas harian PNS dan PPPK per rencana hasil kerja, hitung jam kerja, lalu rekap dan cetak laporan bulanan untuk e-Kinerja. Catatan tersimpan di perangkat Anda.">
+<meta property="og:url" content="https://rahmat24434.github.io/pangkatku/laporan-harian-asn/">
+<meta property="og:image" content="https://rahmat24434.github.io/pangkatku/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Laporan Harian ASN", "url": "https://rahmat24434.github.io/pangkatku/laporan-harian-asn/", "description": "Catat aktivitas harian PNS dan PPPK per rencana hasil kerja, hitung jam kerja, lalu rekap dan cetak laporan bulanan untuk e-Kinerja. Catatan tersimpan di perangkat Anda.", "inLanguage": "id", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web, Android, iOS", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "isAccessibleForFree": true}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pangkatku", "item": "https://rahmat24434.github.io/pangkatku/"}, {"@type": "ListItem", "position": 2, "name": "Laporan Harian ASN: Catat Aktivitas, Rekap Bulanan, dan Cetak", "item": "https://rahmat24434.github.io/pangkatku/laporan-harian-asn/"}]}]</script>
+</head>
+<body>
+<a class="lewati" href="#isi-utama">Langsung ke isi</a>
+<header class="kepala-situs"><a class="merek" href="../"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="5" fill="#17305C"/><path d="M9 25h18M9 19.5h18M9 14h18" stroke="#D8B25A" stroke-width="3.2" stroke-linecap="round"/><path d="M18 6.5 22 10.5h-8z" fill="#D8B25A"/></svg><span>Pangkatku</span></a><nav class="navigasi" aria-label="Menu utama"><a href="../">Angka kredit</a><a href="../kenaikan-gaji-berkala/">Gaji berkala</a><a href="../pensiun-pns/">Pensiun</a><a href="../contoh-skp/">SKP</a><a href="../rencana-aksi-e-kinerja/">e-Kinerja</a><a href="../latihan-uji-kompetensi/">Latihan soal</a></nav></header>
+<main id="isi-utama">
+
+<section class="alat alat-tunggal alat-harian" data-alat="harian" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Laporan harian ASN</h1>
+  <p class="lede">Catat aktivitas harian per rencana hasil kerja, lalu rekap per bulan untuk mengisi realisasi rencana aksi dan bukti dukung. Bisa disalin, diunduh sebagai CSV, atau dicetak beserta tanda tangan atasan.</p></div>
+  <div class="harian-atas">
+    <form class="isian harian-form" autocomplete="off" onsubmit="return false">
+      <div class="medan"><label for="h-jabatan">Jabatan</label><select id="h-jabatan"></select></div>
+      <div class="harian-waktu">
+        <div class="medan"><label for="h-tgl">Tanggal</label><input id="h-tgl" type="date"></div>
+        <div class="medan"><label for="h-mulai">Mulai</label><input id="h-mulai" type="time" step="300"></div>
+        <div class="medan"><label for="h-selesai">Selesai</label><input id="h-selesai" type="time" step="300"></div>
+      </div>
+      <div class="medan"><label for="h-rhk">Terkait rencana hasil kerja</label><select id="h-rhk"></select></div>
+      <div class="medan"><label for="h-uraian">Uraian aktivitas</label><input id="h-uraian" type="text" maxlength="300" placeholder="Contoh: Menguji kerentanan aplikasi kepegawaian">
+        <div class="chip-wadah" role="group" aria-label="Saran uraian aktivitas"></div></div>
+      <div class="medan"><label for="h-hasil">Hasil atau keluaran <span class="opsional">(boleh dikosongkan)</span></label><input id="h-hasil" type="text" maxlength="200" placeholder="Contoh: 1 laporan hasil uji"></div>
+      <p class="peringatan" data-galat role="alert" hidden></p>
+      <div class="tombol-baris"><button type="button" class="tombol tombol-utama h-simpan">Tambah aktivitas</button><button type="button" class="tombol tombol-teks h-batal" hidden>Batal mengubah</button></div>
+    </form>
+    <div class="harian-hari"><h2 class="harian-judul-hari">Aktivitas</h2><ol class="harian-daftar"></ol><p class="harian-total"></p></div>
+  </div>
+  <div class="harian-rekap">
+    <div class="rekap-kepala"><h2>Rekap bulanan</h2>
+      <div class="pasang"><label class="sr" for="h-bulan">Bulan</label><select id="h-bulan"></select><label class="sr" for="h-tahun">Tahun</label><input id="h-tahun" type="number" inputmode="numeric" min="2023" max="2100"></div></div>
+    <div class="rekap-isi"></div>
+    <div class="tombol-baris"><button type="button" class="tombol tombol-utama salin-rekap">Salin rekap</button><button type="button" class="tombol unduh-csv">Unduh CSV</button><button type="button" class="tombol cetak-harian">Cetak laporan bulanan</button></div>
+  </div>
+  <details class="per-tahun identitas"><summary>Identitas untuk laporan cetak</summary><div class="isian isian-baris profil-isian"></div></details>
+  <div class="cadangan"><p>Catatan tersimpan di peramban perangkat ini dan tidak dikirim ke server. Unduh cadangan secara berkala agar tidak hilang.</p>
+    <div class="tombol-baris"><button type="button" class="tombol unduh-cadangan">Unduh cadangan</button><label class="tombol">Pulihkan dari cadangan<input type="file" class="pulihkan sr" accept=".json,application/json"></label></div>
+    <p class="cadangan-info bantu" role="status"></p></div>
+  <div class="lembar-cetak"></div>
+</section>
+<div class="isi">
+
+<aside class="dukung" hidden><p>Hitungan ini membantu? Pangkatku gratis dan tanpa iklan. <a href="https://saweria.co/raditsalju" target="_blank" rel="noopener">Dukung lewat Saweria</a> agar tetap diperbarui saat aturan berubah.</p></aside>
+<section><h2>Menulis uraian aktivitas yang baik</h2>
+<ul>
+<li>Mulai dengan kata kerja dan sebut objeknya, misalnya "menyusun laporan uji kerentanan aplikasi kepegawaian".</li>
+<li>Catat hasil yang bisa dibuktikan: jumlah dokumen, berita acara, atau tangkapan layar.</li>
+<li>Kaitkan setiap aktivitas dengan rencana hasil kerja agar rekap bulanan langsung menjadi bahan realisasi <a href="../rencana-aksi-e-kinerja/">rencana aksi</a>.</li>
+<li>Isi jam mulai dan selesai apa adanya. Aktivitas yang jamnya bertumpang akan ditandai.</li>
+</ul>
+<p>Sebagian instansi meminta catatan aktivitas harian, misalnya untuk perhitungan tunjangan. Bila instansi Anda tidak memintanya, catatan harian tetap berguna sebagai bahan realisasi dan bukti dukung di akhir periode.</p></section>
+<section><h2>Pertanyaan umum</h2><dl class="faq"><dt>Di mana catatan saya disimpan?</dt><dd>Di penyimpanan peramban perangkat Anda, bukan di server. Catatan hilang bila data situs dihapus, jadi unduh cadangan secara berkala.</dd><dt>Bisakah dipakai di ponsel dan komputer sekaligus?</dt><dd>Catatan tidak tersinkron otomatis. Unduh cadangan di satu perangkat, lalu pulihkan di perangkat lain.</dd><dt>Apakah format cetaknya resmi?</dt><dd>Bukan format resmi. Sesuaikan dengan format yang diminta instansi Anda. Rekap juga bisa disalin atau diunduh sebagai CSV untuk diolah di Excel.</dd></dl>
+<p class="sumber">Dasar hukum dan sumber: <a href="https://www.peraturan.go.id/files/bn155-2022.pdf" target="_blank" rel="noopener">PermenPAN-RB 6/2022 tentang Pengelolaan Kinerja Pegawai ASN</a>.</p></section>
+<section><h2>Alat gratis lainnya</h2><div class="saudara"><a href="https://rahmat24434.github.io/bendaharaku/" target="_blank" rel="noopener"><strong>Bendaharaku</strong><span>Pajak belanja, honorarium, dan perjalanan dinas</span></a><a href="https://rahmat24434.github.io/suratku/" target="_blank" rel="noopener"><strong>Suratku</strong><span>Nota dinas, KAK, RAB, dan formulir cuti</span></a><a href="https://rahmat24434.github.io/hitungku/" target="_blank" rel="noopener"><strong>Hitungku</strong><span>Kalkulator gaji, PPh 21, dan THR</span></a><a href="https://rahmat24434.github.io/siapcpns/" target="_blank" rel="noopener"><strong>SiapCPNS</strong><span>Latihan soal dan simulasi CAT</span></a><a href="https://rahmat24434.github.io/alatku/" target="_blank" rel="noopener"><strong>Alatku</strong><span>Kompres PDF dan foto, ubah ukuran gambar</span></a><a href="https://rahmat24434.github.io/pasfotoku/" target="_blank" rel="noopener"><strong>PasFotoku</strong><span>Ganti latar pas foto merah atau biru</span></a><a href="https://rahmat24434.github.io/cvku/" target="_blank" rel="noopener"><strong>CVku</strong><span>Buat CV ATS dan surat lamaran</span></a><a href="https://rahmat24434.github.io/psikotesku/" target="_blank" rel="noopener"><strong>Psikotesku</strong><span>Latihan psikotes Kraepelin dan Pauli</span></a><a href="https://rahmat24434.github.io/tanahku/" target="_blank" rel="noopener"><strong>Tanahku</strong><span>Hitung luas tanah dan satuan daerah</span></a></div></section>
+</div>
+</main>
+
+<footer class="kaki"><div class="kaki-dalam">
+<div><h2>Pangkatku</h2><ul><li><a href="../">Kalkulator kenaikan pangkat</a></li><li><a href="../konversi-angka-kredit/">Konversi predikat ke angka kredit</a></li><li><a href="../tabel-angka-kredit/">Tabel kebutuhan angka kredit</a></li><li><a href="../kenaikan-gaji-berkala/">Kenaikan gaji berkala</a></li><li><a href="../tabel-gaji-pns/">Tabel gaji PNS 2026</a></li><li><a href="../pensiun-pns/">Kalkulator pensiun</a></li><li><a href="../cek-nip/">Arti NIP</a></li><li><a href="../contoh-skp/">Contoh SKP</a></li><li><a href="../rencana-aksi-e-kinerja/">Rencana aksi e-Kinerja</a></li><li><a href="../laporan-harian-asn/">Laporan harian ASN</a></li><li><a href="../latihan-uji-kompetensi/">Latihan uji kompetensi</a></li><li><a href="../latihan-soal-ujian-dinas/">Latihan ujian dinas</a></li></ul></div>
+<div><h2>Alat lain</h2><ul><li><a href="https://rahmat24434.github.io/bendaharaku/" target="_blank" rel="noopener">Bendaharaku: pajak belanja, honorarium, dan perjalanan dinas</a></li><li><a href="https://rahmat24434.github.io/suratku/" target="_blank" rel="noopener">Suratku: nota dinas, KAK, RAB, dan formulir cuti</a></li><li><a href="https://rahmat24434.github.io/hitungku/" target="_blank" rel="noopener">Hitungku: kalkulator gaji, PPh 21, dan THR</a></li><li><a href="https://rahmat24434.github.io/siapcpns/" target="_blank" rel="noopener">SiapCPNS: latihan soal dan simulasi CAT</a></li><li><a href="https://rahmat24434.github.io/alatku/" target="_blank" rel="noopener">Alatku: kompres PDF dan foto, ubah ukuran gambar</a></li><li><a href="https://rahmat24434.github.io/pasfotoku/" target="_blank" rel="noopener">PasFotoku: ganti latar pas foto merah atau biru</a></li><li><a href="https://rahmat24434.github.io/cvku/" target="_blank" rel="noopener">CVku: buat CV ATS dan surat lamaran</a></li><li><a href="https://rahmat24434.github.io/psikotesku/" target="_blank" rel="noopener">Psikotesku: latihan psikotes Kraepelin dan Pauli</a></li><li><a href="https://rahmat24434.github.io/tanahku/" target="_blank" rel="noopener">Tanahku: hitung luas tanah dan satuan daerah</a></li></ul></div>
+<div><h2>Info</h2><ul><li><a href="../tentang/">Tentang</a></li><li><a href="../privasi/">Privasi</a></li></ul><p>Gratis, tanpa iklan, dan bukan situs resmi pemerintah.</p><p><a href="https://saweria.co/raditsalju" target="_blank" rel="noopener">Dukung di Saweria</a></p></div>
+</div></footer>
+<script type="application/json" id="cfg">{"akar": "../", "sw": "../sw.js"}</script>
+<script type="module" src="../assets/js/app.js?v=faf5b1bc89"></script>
+</body>
+</html>

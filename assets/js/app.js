@@ -3,6 +3,8 @@ import { rupiah, tanggal, terbilang } from './angka.js?v=e39c6fe309';
 import { GAJI, GOLONGAN, PANGKAT, PREDIKAT, PERSEN, JENJANG, URUTAN_JENJANG, MIN_BULAN_PANGKAT, PENSIUN } from './data.js?v=af5467aca8';
 import { indeks, tahunDari, namaBulan, tmt, indeksHariIni, lamaBulan, fAK, akTahun, akPeriode, target, simulasi, gajiPokok, batasMKG, jadwalKGB, tanggalBUP, selisih, pensiunPokok, bacaNIP } from './hitung.js?v=cd3f6cea0c';
 import { JABATAN, BERAKHLAK } from './skp.js?v=41d4b209b5';
+import { alatUji } from './uji.js?v=f253f8d045';
+import { alatRencanaAksi, alatHarian } from './kinerja.js?v=bc04327e4d';
 
 const cfg = JSON.parse(document.getElementById('cfg').textContent);
 const $ = (s, r = document) => r.querySelector(s);
@@ -24,6 +26,8 @@ function bacaBT(id) { const b = Number($('#' + id + '-bln').value), t = Number($
 function isiBT(id, i) { if (i == null) return; $('#' + id + '-bln').value = String((i % 12) + 1); $('#' + id + '-thn').value = String(Math.floor(i / 12)); }
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register(cfg.sw).catch(() => {});
+// di layar sempit menu bisa digeser; tampilkan menu halaman yang sedang dibuka
+{ const nav = $('.navigasi'), aktif = $('.navigasi [aria-current]'); if (nav && aktif && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += aktif.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - aktif.offsetWidth) / 2; }
 
 // ---------------------------------------------------------------- kenaikan pangkat
 function alatKarier(akar) {
@@ -374,5 +378,5 @@ function alatSKP(akar) {
   if (wadahNilai) wadahNilai.innerHTML = BERAKHLAK.map(([n, pp]) => `<div><h3>${n}</h3><ul>${pp.map((p) => `<li>${p}</li>`).join('')}</ul></div>`).join('');
 }
 
-const ALAT = { karier: alatKarier, konversi: alatKonversi, kgb: alatKGB, 'tabel-gaji': alatTabelGaji, pensiun: alatPensiun, nip: alatNIP, skp: alatSKP };
+const ALAT = { karier: alatKarier, konversi: alatKonversi, kgb: alatKGB, 'tabel-gaji': alatTabelGaji, pensiun: alatPensiun, nip: alatNIP, skp: alatSKP, uji: alatUji, 'rencana-aksi': alatRencanaAksi, harian: alatHarian };
 $$('[data-alat]').forEach((a) => { const f = ALAT[a.dataset.alat]; if (f) f(a); });

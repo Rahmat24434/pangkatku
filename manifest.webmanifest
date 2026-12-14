@@ -2,7 +2,7 @@
   "name": "Pangkatku: angka kredit dan pangkat PNS",
   "short_name": "Pangkatku",
   "lang": "id",
-  "description": "Hitung angka kredit, kenaikan pangkat, gaji berkala, dan pensiun PNS.",
+  "description": "Hitung angka kredit, kenaikan pangkat, gaji berkala, dan pensiun PNS; susun SKP, rencana aksi, dan laporan harian; latihan soal uji kompetensi.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

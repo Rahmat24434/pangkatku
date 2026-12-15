@@ -1,5 +1,5 @@
 // Service worker Pangkatku: dibuat oleh _src/build.py dari _src/sw.template.js
-const VERSI = 'b9dd8db93d';
+const VERSI = 'b9dd8db93ds';
 const CACHE = 'pangkatku-' + VERSI;
 const INTI = ["./", "assets/css/style.css?v=11ec984916", "assets/img/favicon.svg", "manifest.webmanifest", "assets/js/angka.js?v=e39c6fe309", "assets/js/data.js?v=af5467aca8", "assets/js/hitung.js?v=cd3f6cea0c", "assets/js/skp.js?v=41d4b209b5", "assets/js/soal.js?v=5ff049c2f9", "assets/js/uji.js?v=f253f8d045", "assets/js/kinerja.js?v=bc04327e4d", "assets/js/app.js?v=faf5b1bc89", "assets/fonts/archivo-latin-400-normal.woff2", "assets/fonts/archivo-latin-600-normal.woff2", "assets/fonts/archivo-narrow-latin-600-normal.woff2", "assets/fonts/archivo-narrow-latin-700-normal.woff2"];
 const lingkup = new URL(self.registration.scope);

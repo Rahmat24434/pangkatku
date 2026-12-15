@@ -603,6 +603,7 @@ def h_privasi(akar):
 <li>Semua hitungan berjalan di perangkat Anda. NIP, tanggal lahir, golongan, angka kredit, catatan laporan harian, dan hasil latihan soal tidak dikirim ke server.</li>
 <li>Isian terakhir disimpan di penyimpanan peramban perangkat Anda agar tidak perlu diketik ulang. Hapus data situs di pengaturan peramban untuk menghapusnya.</li>
 <li>Situs ini dihosting di GitHub Pages, yang dapat mencatat alamat IP pengunjung untuk keamanan layanannya.</li>
+<li>Untuk mengetahui jumlah pengunjung dan fitur yang paling sering dipakai, situs ini mencatat statistik anonim lewat GoatCounter tanpa cookie: alamat halaman, situs perujuk, jenis peramban, lebar layar, dan perkiraan negara (alamat IP tidak disimpan). Isian, berkas, dan hasil tidak ikut dikirim.</li>
 </ul></section>"""
     return {"slug": "privasi/", "judul": "Privasi | Pangkatku", "desk": "Hitungan Pangkatku berjalan di perangkat Anda dan tidak dikirim ke server.",
             "jenis": "artikel", "alat": kepala_artikel("Privasi", "Ringkas: data Anda tetap di perangkat Anda."), "isi": isi}

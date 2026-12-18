@@ -54,6 +54,9 @@ SUMBER = {
     "se3_2025": ("SE Kepala BKN 3/2025 tentang Penjelasan terkait Layanan Pencantuman Gelar ASN", "https://manokwari.bkn.go.id/uploads/documents/01JZ9JGHMRJD7ZM400QV0DY14Q.pdf"),
     "permenpan89": ("PermenPAN-RB 89/2021 tentang Penjenjangan Kinerja Instansi Pemerintah", "https://peraturan.go.id/files/bn1570-2021.pdf"),
     "ikubkn": ("BKN: Pedoman IKU dan Cascading", "https://www.bkn.go.id/wp-content/uploads/2022/09/Pedoman-IKU-dan-Cascading.pdf"),
+    "se3_2023": ("Setkab: SE Menteri PANRB 3/2023 tentang Tata Cara Penetapan Predikat Kinerja Pegawai ASN", "https://setkab.go.id/ketentuan-menteri-panrb-terbaru-terkait-tata-cara-penetapan-predikat-kinerja-pegawai-asn/"),
+    "sema3_2026": ("SE Sekretaris Mahkamah Agung 3/2026, contoh penerapan pola distribusi predikat", "https://www.mahkamahagung.go.id/media/14519"),
+    "modulbkn": ("BKN: Modul Evaluasi Kinerja Pegawai sesuai PermenPAN-RB 6/2022", "https://www.bkn.go.id/wp-content/uploads/2022/09/MODUL-EVALUASI-KINERJA-PEGAWAI-SESUAI-PERMENPAN-RB-NOMOR-6-TAHUN-2022.pdf"),
 }
 
 
@@ -89,7 +92,7 @@ tulis("assets/js/berkas-data.js", "// Dibuat oleh _src/build.py dari _src/data_b
       f"export const KONDISI = {json.dumps(DB.KONDISI, ensure_ascii=False)};\n"
       f"export const SUMBER_BERKAS = {json.dumps({k: v[0] for k, v in SUMBER.items()}, ensure_ascii=False)};\n")
 
-URUT = ["angka", "data", "hitung", "skp", "soal", "uji", "kinerja", "berkas-data", "berkas", "pohon", "app"]
+URUT = ["angka", "data", "hitung", "skp", "soal", "uji", "kinerja", "berkas-data", "berkas", "pohon", "kalender", "predikat", "app"]
 V = {}
 for n in URUT:
     p = f"assets/js/{n}.js"
@@ -229,7 +232,8 @@ def h_konversi(akar):
 <tr><td>Penyelia</td><td class="angka">25</td></tr><tr><td>Mahir</td><td class="angka">12,5</td></tr><tr><td>Terampil</td><td class="angka">5</td></tr><tr><td>Pemula</td><td class="angka">3,75</td></tr></tbody></table></div>
 <div class="tabel-wadah"><table><thead><tr><th>Predikat kinerja</th><th class="angka">Persentase</th></tr></thead><tbody>
 <tr><td>Sangat Baik</td><td class="angka">150%</td></tr><tr><td>Baik</td><td class="angka">100%</td></tr><tr><td>Butuh Perbaikan</td><td class="angka">75%</td></tr><tr><td>Kurang</td><td class="angka">50%</td></tr><tr><td>Sangat Kurang</td><td class="angka">25%</td></tr></tbody></table></div></div>
-<p>Contoh penilaian triwulan untuk Ahli Muda dengan predikat Baik: 25 × 100% × 3/12 = 6,25 angka kredit per triwulan. Bila penilaian tahunan Sangat Baik: 25 × 150% = 37,5.</p></section>
+<p>Contoh penilaian triwulan untuk Ahli Muda dengan predikat Baik: 25 × 100% × 3/12 = 6,25 angka kredit per triwulan. Bila penilaian tahunan Sangat Baik: 25 × 150% = 37,5.</p>
+<p>Predikatnya sendiri ditentukan dari rating hasil kerja dan perilaku kerja. Cek kuadran dan pola distribusinya di <a href="{akar}predikat-kinerja/">kalkulator predikat kinerja</a>.</p></section>
 <section><h2>Pertanyaan umum</h2>{faq([
         ("Apakah penilaian periodik bisa langsung dikonversi?", "Bisa. Konversi predikat ke angka kredit dapat dihitung proporsional, baik periodik maupun tahunan. Kekurangan angka kredit juga dapat dikonversi per triwulan, tidak harus menunggu akhir tahun."),
         ("Predikat sebelum diangkat ke jabatan fungsional dihitung?", "Menurut FAQ BKN, predikat kinerja sebelum diangkat ke jabatan fungsional dapat diperhitungkan dalam penetapan angka kredit setelah pegawai menduduki jabatan fungsional."),
@@ -432,7 +436,8 @@ def h_skp(akar):
 <li>Beri ukuran untuk aspek kuantitas, kualitas, dan waktu. Biaya boleh ditambahkan bila relevan.</li>
 <li>Pastikan target bisa dibuktikan. Siapkan bukti dukung sejak awal, misalnya laporan, berita acara, atau tangkapan layar sistem.</li>
 <li>Diskusikan dengan atasan dalam dialog kinerja, lalu tetapkan SKP sebelum mengisi <a href="{akar}rencana-aksi-e-kinerja/">rencana aksi</a>.</li>
-</ol></section>
+</ol>
+<p>Di akhir periode, atasan menetapkan rating hasil kerja dan perilaku kerja. Lihat predikat yang dihasilkan dan pola distribusinya di <a href="{akar}predikat-kinerja/">kalkulator predikat kinerja</a>.</p></section>
 <section><h2>Perilaku kerja BerAKHLAK</h2>
 <p>Selain hasil kerja, SKP memuat perilaku kerja berdasarkan nilai dasar ASN BerAKHLAK. Atasan dapat menambahkan ekspektasi khusus untuk tiap nilai, misalnya "menanggapi permintaan layanan paling lama satu hari kerja" untuk nilai Berorientasi Pelayanan.</p>
 <div class="berakhlak"></div></section>
@@ -813,8 +818,71 @@ def h_pohon(akar):
             "jenis": "alat", "alat": alat, "isi": isi}
 
 
+def h_predikat(akar):
+    seg = lambda nama: "".join(f'<label><input type="radio" name="{nama}" value="{v}"{" checked" if v == "sesuai" else ""}><span>{t}</span></label>' for v, t in [("atas", "Di atas"), ("sesuai", "Sesuai"), ("bawah", "Di bawah")])
+    org = "".join(f'<option value="{v}"{" selected" if v == "baik" else ""}>{t}</option>' for v, t in [("istimewa", "Istimewa"), ("baik", "Baik"), ("bp", "Butuh Perbaikan (Cukup)"), ("kurang", "Kurang"), ("sk", "Sangat Kurang")])
+    alat = f"""
+<section class="alat alat-predikat" data-alat="predikat" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Predikat kinerja pegawai dan kurva distribusi</h1>
+  <p class="lede">Tentukan predikat kinerja dari rating hasil kerja dan perilaku kerja, lalu cek apakah sebaran predikat satu unit kerja sudah sesuai pola distribusi menurut predikat kinerja organisasi.</p></div>
+  <div class="pk-satu">
+    <h2 class="pk-subjudul">Predikat satu pegawai</h2>
+    <fieldset class="medan"><legend>Rating hasil kerja terhadap ekspektasi</legend><div class="segmen">{seg("pk-hasil")}</div></fieldset>
+    <fieldset class="medan"><legend>Rating perilaku kerja terhadap ekspektasi</legend><div class="segmen">{seg("pk-perilaku")}</div></fieldset>
+    <p class="bantu">Atau pilih langsung kotaknya di kuadran kinerja:</p>
+    <div class="pk-kuadran"></div>
+  </div>
+  <div class="hasil hasil-predikat" aria-live="polite"></div>
+  <div class="pk-tim">
+    <h2 class="pk-subjudul">Sebaran predikat satu unit kerja</h2>
+    <div class="isian isian-baris">
+      <div class="medan"><label for="pk-org">Predikat kinerja organisasi</label><select id="pk-org" aria-describedby="pk-org-b">{org}</select><p class="bantu" id="pk-org-b"></p></div>
+      <div class="medan"><label for="pk-unit">Unit kerja (opsional)</label><input id="pk-unit" type="text" maxlength="120" placeholder="Contoh: Bidang Persandian"></div>
+      <div class="medan"><label for="pk-periode">Periode</label><input id="pk-periode" type="text" maxlength="60"></div>
+    </div>
+    <div class="pk-daftar" role="list" aria-label="Daftar pegawai"></div>
+    <div class="tombol-baris"><button type="button" class="tombol pk-tambah">Tambah pegawai</button><button type="button" class="tombol tombol-teks pk-tambah5">Tambah 5 baris</button></div>
+    <div class="pk-rekap" aria-live="polite"></div>
+    <div class="tombol-baris"><button type="button" class="tombol tombol-utama pk-cetak">Cetak rekap</button><button type="button" class="tombol pk-salin">Salin rekap</button><button type="button" class="tombol tombol-teks pk-kosong">Kosongkan daftar</button></div>
+    <p class="bantu">Nama cukup inisial bila perangkat dipakai bersama. Daftar tersimpan di peramban perangkat ini saja.</p>
+  </div>
+  <div class="lembar-cetak" aria-hidden="true"></div>
+</section>"""
+    isi = f"""
+{DUKUNG}
+<section><h2>Kuadran kinerja</h2>
+<p>Pejabat penilai kinerja menetapkan dua rating: hasil kerja dan perilaku kerja, masing-masing di atas, sesuai, atau di bawah ekspektasi. Gabungan keduanya menentukan predikat kinerja pegawai.</p>
+<div class="tabel-wadah"><table><thead><tr><th>Rating hasil kerja</th><th>Perilaku di bawah ekspektasi</th><th>Perilaku sesuai ekspektasi</th><th>Perilaku di atas ekspektasi</th></tr></thead><tbody>
+<tr><th scope="row">Di atas ekspektasi</th><td>Butuh Perbaikan</td><td>Baik</td><td>Sangat Baik</td></tr>
+<tr><th scope="row">Sesuai ekspektasi</th><td>Kurang/misconduct</td><td>Baik</td><td>Baik</td></tr>
+<tr><th scope="row">Di bawah ekspektasi</th><td>Sangat Kurang</td><td>Butuh Perbaikan</td><td>Butuh Perbaikan</td></tr></tbody></table></div>
+<p>Predikat menentukan angka kredit jabatan fungsional: Sangat Baik 150%, Baik 100%, Butuh Perbaikan 75%, Kurang 50%, dan Sangat Kurang 25% dari koefisien tahunan. Hitung angkanya di <a href="{akar}konversi-angka-kredit/">konversi angka kredit</a>.</p></section>
+<section><h2>Tiga tahap penetapan predikat</h2>
+<ol><li><b>Menetapkan capaian kinerja organisasi</b> dalam predikat Istimewa, Baik, Butuh Perbaikan (Cukup), Kurang, atau Sangat Kurang. Capaian periodik dinilai dari rencana aksi dan target periodik.</li>
+<li><b>Menetapkan pola distribusi</b> predikat kinerja pegawai berdasarkan capaian kinerja organisasi tersebut.</li>
+<li><b>Menetapkan predikat kinerja pegawai</b> dengan mempertimbangkan kontribusi tiap pegawai terhadap kinerja organisasi.</li></ol>
+<p>Predikat kinerja organisasi dan distribusi predikat pegawai dituangkan dalam format penetapan yang ditandatangani pimpinan yang berwenang.</p></section>
+<section><h2>Panduan pola distribusi</h2>
+<div class="tabel-wadah"><table><thead><tr><th>Predikat organisasi</th><th>Pola predikat pegawai</th></tr></thead><tbody>
+<tr><td>Istimewa</td><td>Sebagian besar, paling banyak 70%, Sangat Baik. Pegawai lain dapat Baik, Butuh Perbaikan, Kurang/misconduct, atau Sangat Kurang.</td></tr>
+<tr><td>Baik</td><td>Sebagian besar, paling banyak 70%, Baik. Sangat Baik paling banyak 20%. Pegawai lain dapat Butuh Perbaikan, Kurang/misconduct, atau Sangat Kurang.</td></tr>
+<tr><td>Butuh Perbaikan (Cukup)</td><td>Paling sedikit 60% Butuh Perbaikan. Sangat Baik paling banyak 10%. Pegawai lain dapat Baik, Kurang/misconduct, atau Sangat Kurang.</td></tr>
+<tr><td>Kurang</td><td>Paling sedikit 60% Kurang/misconduct dan paling sedikit 10% Butuh Perbaikan. Sangat Baik paling banyak 10%. Pegawai lain dapat Baik atau Sangat Kurang.</td></tr>
+<tr><td>Sangat Kurang</td><td>Paling sedikit 60% Sangat Kurang dan paling sedikit 10% Kurang/misconduct dan/atau Butuh Perbaikan. Pegawai lain dapat Baik; tidak ada yang Sangat Baik.</td></tr></tbody></table></div>
+<p>Kalkulator ini membulatkan batas paling banyak ke bawah dan batas paling sedikit ke atas. Contoh: unit dengan 12 pegawai dan predikat organisasi Baik dapat memberi Sangat Baik kepada paling banyak 2 orang (20% dari 12 = 2,4) dan Baik kepada paling banyak 8 orang (70% dari 12 = 8,4).</p></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Apakah pada organisasi Baik harus ada pegawai di bawah Baik?", "Bila pola diikuti apa adanya, Baik paling banyak 70% dan Sangat Baik paling banyak 20%, sehingga sekitar 10% pegawai berpredikat di bawah Baik. Pola ini disebut panduan yang menjadi pertimbangan pimpinan, jadi penerapannya mengikuti kebijakan instansi Anda."),
+        ("Siapa yang menetapkan predikat kinerja organisasi?", "Pimpinan organisasi di atasnya, dengan dapat mempertimbangkan rekomendasi unit yang menangani perencanaan kinerja, kepegawaian, atau pengawasan."),
+        ("Apakah penilaian periodik juga memakai pola ini?", "Ya. Evaluasi kinerja periodik, bulanan atau triwulanan sesuai kebijakan instansi, juga menetapkan predikat berdasarkan capaian kinerja organisasi periodik."),
+        ("Apakah hasil kalkulator ini resmi?", "Tidak. Ini alat bantu untuk berdiskusi dan merencanakan. Penetapan predikat tetap dilakukan pejabat penilai kinerja di aplikasi e-Kinerja instansi.")])}
+{sumber("permenpan6", "se3_2023", "sema3_2026", "modulbkn")}</section>"""
+    return {"slug": "predikat-kinerja/", "judul": "Kalkulator Predikat Kinerja Pegawai dan Kurva Distribusi Predikat | Pangkatku",
+            "desk": "Tentukan predikat kinerja ASN dari rating hasil kerja dan perilaku kerja, lalu cek sebaran predikat satu unit kerja terhadap pola distribusi menurut predikat kinerja organisasi.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
 def h_tentang(akar):
-    isi = f"""<section><p>Pangkatku membantu PNS menghitung angka kredit, memperkirakan kenaikan pangkat dan jenjang, menghitung kenaikan gaji berkala, menghitung tanggal pensiun, membaca NIP, menyusun pohon kinerja, SKP, rencana aksi, dan laporan harian, menyiapkan berkas layanan kepegawaian, serta berlatih soal uji kompetensi dan ujian dinas.</p>
+    isi = f"""<section><p>Pangkatku membantu PNS menghitung angka kredit, memperkirakan kenaikan pangkat dan jenjang, menghitung kenaikan gaji berkala, menghitung tanggal pensiun, membaca NIP, menyusun pohon kinerja, SKP, rencana aksi, dan laporan harian, menentukan predikat kinerja, menyiapkan berkas layanan kepegawaian, serta berlatih soal uji kompetensi dan ujian dinas.</p>
 <p>Hitungan mengikuti peraturan yang dicantumkan di setiap halaman dan diperbarui bila aturan berubah. Hasilnya perkiraan untuk perencanaan, bukan penetapan resmi. Penetapan angka kredit, kenaikan pangkat, gaji, dan pensiun tetap dilakukan oleh pejabat yang berwenang, BKN, dan Taspen.</p>
 <p>Pangkatku bukan situs resmi BKN atau instansi pemerintah mana pun. Pangkatku gratis dan tanpa iklan. Bila bermanfaat, Anda bisa <a href="{SAWERIA}" target="_blank" rel="noopener">mendukung lewat Saweria</a>. Huruf Archivo dipakai dengan lisensi SIL Open Font License.</p></section>"""
     return {"slug": "tentang/", "judul": "Tentang Pangkatku", "desk": "Pangkatku adalah kalkulator angka kredit, kenaikan pangkat, gaji berkala, dan pensiun PNS yang gratis.",
@@ -823,7 +891,8 @@ def h_tentang(akar):
 
 def h_privasi(akar):
     isi = """<section><ul>
-<li>Semua hitungan berjalan di perangkat Anda. NIP, tanggal lahir, golongan, angka kredit, catatan laporan harian, pohon kinerja, centang daftar berkas, dan hasil latihan soal tidak dikirim ke server.</li>
+<li>Semua hitungan berjalan di perangkat Anda. NIP, tanggal lahir, golongan, angka kredit, catatan laporan harian, pohon kinerja, daftar predikat pegawai, centang daftar berkas, dan hasil latihan soal tidak dikirim ke server.</li>
+<li>Berkas pengingat kalender (.ics) dibuat di perangkat Anda. Tautan Google Kalender hanya membawa judul umum dan tanggal acara ke Google bila Anda mengekliknya.</li>
 <li>Isian terakhir disimpan di penyimpanan peramban perangkat Anda agar tidak perlu diketik ulang. Hapus data situs di pengaturan peramban untuk menghapusnya.</li>
 <li>Situs ini dihosting di GitHub Pages, yang dapat mencatat alamat IP pengunjung untuk keamanan layanannya.</li>
 <li>Untuk mengetahui jumlah pengunjung dan fitur yang paling sering dipakai, situs ini mencatat statistik anonim lewat GoatCounter tanpa cookie: alamat halaman, situs perujuk, jenis peramban, lebar layar, dan perkiraan negara (alamat IP tidak disimpan). Isian, berkas, dan hasil tidak ikut dikirim.</li>
@@ -832,13 +901,13 @@ def h_privasi(akar):
             "jenis": "artikel", "alat": kepala_artikel("Privasi", "Ringkas: data Anda tetap di perangkat Anda."), "isi": isi}
 
 
-HALAMAN = [h_beranda, h_konversi, h_tabel_ak, h_kgb, h_tabel_gaji, h_pensiun, h_nip, h_skp, h_pohon, h_rencana_aksi, h_harian, h_berkas] + [h_berkas_layanan(x["id"]) for x in DB.LAYANAN] + [h_uji_kompetensi, h_ujian_dinas, h_tentang, h_privasi]
+HALAMAN = [h_beranda, h_konversi, h_tabel_ak, h_kgb, h_tabel_gaji, h_pensiun, h_nip, h_skp, h_predikat, h_pohon, h_rencana_aksi, h_harian, h_berkas] + [h_berkas_layanan(x["id"]) for x in DB.LAYANAN] + [h_uji_kompetensi, h_ujian_dinas, h_tentang, h_privasi]
 
 
 def kaki(akar):
     alat = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("", "Kalkulator kenaikan pangkat"), ("konversi-angka-kredit/", "Konversi predikat ke angka kredit"),
                                                                         ("tabel-angka-kredit/", "Tabel kebutuhan angka kredit"), ("kenaikan-gaji-berkala/", "Kenaikan gaji berkala"),
-                                                                        ("tabel-gaji-pns/", "Tabel gaji PNS 2026"), ("pensiun-pns/", "Kalkulator pensiun"), ("cek-nip/", "Arti NIP"), ("contoh-skp/", "Contoh SKP"), ("pohon-kinerja/", "Pohon kinerja dan cascading"),
+                                                                        ("tabel-gaji-pns/", "Tabel gaji PNS 2026"), ("pensiun-pns/", "Kalkulator pensiun"), ("cek-nip/", "Arti NIP"), ("contoh-skp/", "Contoh SKP"), ("predikat-kinerja/", "Predikat kinerja dan kurva distribusi"), ("pohon-kinerja/", "Pohon kinerja dan cascading"),
                                                                         ("rencana-aksi-e-kinerja/", "Rencana aksi e-Kinerja"), ("laporan-harian-asn/", "Laporan harian ASN"),
                                                                         ("berkas-kepegawaian/", "Syarat berkas kepegawaian"), ("latihan-uji-kompetensi/", "Latihan uji kompetensi"), ("latihan-soal-ujian-dinas/", "Latihan ujian dinas")])
     info = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("tentang/", "Tentang"), ("privasi/", "Privasi")])

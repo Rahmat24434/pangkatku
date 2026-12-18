@@ -5,8 +5,10 @@ import { indeks, tahunDari, namaBulan, tmt, indeksHariIni, lamaBulan, fAK, akTah
 import { JABATAN, BERAKHLAK } from './skp.js?v=41d4b209b5';
 import { alatUji } from './uji.js?v=f253f8d045';
 import { alatRencanaAksi, alatHarian } from './kinerja.js?v=bc04327e4d';
-import { alatBerkas } from './berkas.js?v=681c5ebf4d';
+import { alatBerkas } from './berkas.js?v=6584cac8fb';
 import { alatPohon } from './pohon.js?v=82062d0875';
+import { alatPredikat } from './predikat.js?v=a0ceaab232';
+import { isoBulan, geserBulan, panelKalender, pasangKalender } from './kalender.js?v=71f2c36a79';
 
 const cfg = JSON.parse(document.getElementById('cfg').textContent);
 const $ = (s, r = document) => r.querySelector(s);
@@ -37,6 +39,8 @@ function alatKarier(akar) {
   const hasil = $('.hasil', akar), papan = $('.papan', akar);
   const awal = ambil('karier', { jenjang: 'ahliPertama', gol: 'III/a', tmt: indeks(THN - 3, 4), ak: '31,25', per: indeks(THN - 1, 12), predikat: 'b', perTahun: {} });
   let perTahun = awal.perTahun || {};
+  let acaraKarier = [];
+  pasangKalender(akar, () => acaraKarier, 'pengingat-kenaikan-pangkat.ics', 'Pangkatku: kenaikan pangkat');
 
   function isiGol(pilih) {
     const J = JENJANG[sJ.value];
@@ -102,11 +106,16 @@ function alatKarier(akar) {
     if (per1 && per1.i <= KINI) peringatan.push(`Menurut perkiraan ini, syaratnya sudah terpenuhi sejak ${tmt(per1.i)}. Bila belum diusulkan, minta penetapan angka kredit terbaru ke pengelola kepegawaian.`);
     if (per < KINI - 13) peringatan.push(`Perhitungan dimulai dari ${namaBulan(per + 1)}. Bila sudah ada PAK yang lebih baru, isi angka kreditnya agar perkiraan lebih tepat.`);
     const tabelTahun = sim.perTahun.slice(0, 12).map((r) => `<tr><td>${r.tahun}</td><td>${JENJANG[r.jenjang].nama}</td><td>${namaPredikat(r.predikat)}</td><td class="angka">${fAK(r.ak)}</td></tr>`).join('');
+    acaraKarier = [];
+    if (per1 && per1.i > KINI) acaraKarier.push({ judul: per1.jenis === 'kp' ? `Perkiraan kenaikan pangkat ke ${per1.ke}` : `Perkiraan kenaikan jenjang ke ${JENJANG[per1.ke].nama}`, tanggal: isoBulan(per1.i),
+      ket: 'Perkiraan dari Pangkatku. Siapkan usul dan cocokkan dengan penetapan angka kredit terbaru sebelum periode usul dibuka.', ingat: [90, 30] });
+    if (tg.jenis && tmtGol + MIN_BULAN_PANGKAT > KINI && (!per1 || tmtGol + MIN_BULAN_PANGKAT !== per1.i)) acaraKarier.push({ judul: 'Syarat 2 tahun dalam pangkat terpenuhi', tanggal: isoBulan(tmtGol + MIN_BULAN_PANGKAT),
+      ket: 'Perkiraan dari Pangkatku. Kenaikan pangkat jabatan fungsional mensyaratkan paling singkat 2 tahun dalam pangkat terakhir.', ingat: [30] });
     hasil.innerHTML = `<div class="ringkas"><h2>${esc(judul)}</h2>${besar}${kemajuan}
       ${rinci.length ? '<dl class="rincian">' + rinci.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('') + '</dl>' : ''}
       ${peringatan.map((p) => `<p class="peringatan">${p}</p>`).join('')}
       <details class="catatan"><summary>Rincian angka kredit per tahun</summary><div class="tabel-wadah"><table><thead><tr><th>Tahun</th><th>Jenjang</th><th>Predikat</th><th class="angka">Angka kredit</th></tr></thead><tbody>${tabelTahun}</tbody></table></div>
-      <p>Tahun pertama hanya menghitung bulan setelah ${namaBulan(per)}.</p></details></div>`;
+      <p>Tahun pertama hanya menghitung bulan setelah ${namaBulan(per)}.</p></details>${panelKalender(acaraKarier)}</div>`;
     // tangga pangkat: pangkat sekarang dan perkiraan berikutnya
     const anak = [];
     let jenjangKini = jenjang;
@@ -202,6 +211,8 @@ function alatKonversi(akar) {
 function alatKGB(akar) {
   const sG = $('#g-gol', akar), iT = $('#g-mkg-t', akar), iB = $('#g-mkg-b', akar), out = $('.hasil-kgb', akar);
   const awal = ambil('kgb', { gol: 'III/a', t: 2, b: 0, tmt: indeks(THN - 1, 1) });
+  let acaraKGB = [];
+  pasangKalender(akar, () => acaraKGB, 'pengingat-kgb.ics', 'Pangkatku: kenaikan gaji berkala');
   sG.value = awal.gol; iT.value = awal.t; iB.value = awal.b; isiBT('g-tmt', awal.tmt);
   function hitung() {
     const gol = sG.value, t = Math.max(0, Math.floor(+iT.value || 0)), b = Math.min(11, Math.max(0, Math.floor(+iB.value || 0))), tm = bacaBT('g-tmt');
@@ -222,7 +233,9 @@ function alatKGB(akar) {
       isi += `<dl class="rincian"><dt>Gaji pokok</dt><dd>${rupiah(gpKini)}</dd><dt>MKG tertinggi golongan ${gol}</dt><dd>${batasMKG(gol)} tahun</dd></dl><p>Gaji pokok baru naik lagi bila naik pangkat.</p>`;
     }
     if (terlewat.length) isi += `<p class="peringatan">Sejak TMT SK sudah ada ${terlewat.length} kenaikan gaji berkala (terakhir ${tmt(terlewat[terlewat.length - 1].i)}). Pastikan SK KGB-nya sudah terbit; bila sudah, isi data dari SK KGB terbaru.</p>`;
-    isi += `<p class="catatan">Kenaikan gaji berkala mensyaratkan penilaian kinerja paling rendah Baik. <a href="${cfg.akar}tabel-gaji-pns/">Lihat tabel gaji lengkap</a>.</p></div>`;
+    acaraKGB = nanti.slice(0, 2).map((x) => ({ judul: `Perkiraan KGB, masa kerja golongan ${x.mkg} tahun`, tanggal: isoBulan(x.i),
+      ket: 'Perkiraan dari Pangkatku. Pastikan usul SK KGB sudah diproses; syaratnya penilaian kinerja paling rendah Baik.', ingat: [60, 14] }));
+    isi += `<p class="catatan">Kenaikan gaji berkala mensyaratkan penilaian kinerja paling rendah Baik. <a href="${cfg.akar}tabel-gaji-pns/">Lihat tabel gaji lengkap</a>.</p>${panelKalender(acaraKGB)}</div>`;
     out.innerHTML = isi;
     tampilDukung();
   }
@@ -253,6 +266,8 @@ function alatTabelGaji(akar) {
 function alatPensiun(akar) {
   const iN = $('#p-nip', akar), iL = $('#p-lahir', akar), sB = $('#p-bup', akar), sG = $('#p-gol', akar), iM = $('#p-mkg', akar), out = $('.hasil-pensiun', akar);
   const awal = ambil('pensiun', { lahir: '', bup: '58', cpns: null, gol: 'III/a', mkg: 0 });
+  let acaraPensiun = [];
+  pasangKalender(akar, () => acaraPensiun, 'pengingat-pensiun.ics', 'Pangkatku: pensiun');
   const titip = ambil('nip-titip', null);
   iL.value = awal.lahir; sB.value = awal.bup; sG.value = awal.gol; iM.value = awal.mkg; isiBT('p-cpns', awal.cpns);
   if (titip) { iN.value = titip; simpan('nip-titip', null); dariNIP(); }
@@ -288,7 +303,13 @@ function alatPensiun(akar) {
     } else {
       isi += `</dl><p class="catatan">Isi TMT CPNS untuk menghitung masa kerja dan perkiraan pensiun pokok.</p>`;
     }
-    out.innerHTML = isi + '</div>';
+    const bupIso = isoLokal(bup);
+    acaraPensiun = [
+      { judul: 'Perkiraan BKN mengirim daftar nominatif dan DPCP calon pensiun', tanggal: geserBulan(bupIso, -15), ket: 'Sekitar 15 bulan sebelum batas usia pensiun (Peraturan BKN 2/2018). Mulai siapkan berkas usul pensiun bersama pengelola kepegawaian.', ingat: [7] },
+      { judul: 'Batas usia pensiun tercapai', tanggal: bupIso, ket: 'Perkiraan dari Pangkatku. Pensiun diberikan mulai bulan berikutnya.', ingat: [90] },
+      { judul: 'TMT pensiun', tanggal: isoBulan(tmtIdx), ket: 'Perkiraan dari Pangkatku. Penetapan resmi oleh BKN; pembayaran oleh Taspen.', ingat: [30] },
+    ];
+    out.innerHTML = isi + panelKalender(acaraPensiun) + '</div>';
     tampilDukung();
   }
   iN.addEventListener('input', () => { dariNIP(); hitung(); });
@@ -380,7 +401,7 @@ function alatSKP(akar) {
   if (wadahNilai) wadahNilai.innerHTML = BERAKHLAK.map(([n, pp]) => `<div><h3>${n}</h3><ul>${pp.map((p) => `<li>${p}</li>`).join('')}</ul></div>`).join('');
 }
 
-const ALAT = { karier: alatKarier, konversi: alatKonversi, kgb: alatKGB, 'tabel-gaji': alatTabelGaji, pensiun: alatPensiun, nip: alatNIP, skp: alatSKP, uji: alatUji, 'rencana-aksi': alatRencanaAksi, harian: alatHarian, berkas: alatBerkas, pohon: alatPohon };
+const ALAT = { karier: alatKarier, konversi: alatKonversi, kgb: alatKGB, 'tabel-gaji': alatTabelGaji, pensiun: alatPensiun, nip: alatNIP, skp: alatSKP, uji: alatUji, 'rencana-aksi': alatRencanaAksi, harian: alatHarian, berkas: alatBerkas, pohon: alatPohon, predikat: alatPredikat };
 $$('[data-alat]').forEach((a) => { const f = ALAT[a.dataset.alat]; if (f) f(a); });
 
 // Statistik kunjungan anonim (GoatCounter, tanpa cookie, tanpa isian). Kodenya: /alatku/assets/stat.js

@@ -1,5 +1,5 @@
 // Daftar periksa berkas layanan kepegawaian: syarat dan berkas per layanan, disaring menurut situasi pegawai.
-import { LAYANAN, KONDISI, SUMBER_BERKAS } from './berkas-data.js?v=32ff5fb4ee';
+import { LAYANAN, KONDISI, SUMBER_BERKAS } from './berkas-data.js?v=1a0f25172a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

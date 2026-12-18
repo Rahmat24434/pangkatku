@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pohon Kinerja dan Cascading SKP: Susun, Bagan, dan Matriks | Pangkatku</title>
+<meta name="description" content="Susun pohon kinerja dan cascading dari sasaran perangkat daerah sampai rencana hasil kerja pegawai sesuai PermenPAN-RB 89/2021, lalu cetak bagan, matriks, dan salin ke SKP.">
+<link rel="canonical" href="https://rahmat24434.github.io/pangkatku/pohon-kinerja/">
+<meta name="theme-color" content="#17305C">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/img/ikon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/img/ikon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="../assets/fonts/archivo-narrow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css?v=d653b4b380">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pangkatku">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Pohon Kinerja dan Cascading SKP: Susun, Bagan, dan Matriks">
+<meta property="og:description" content="Susun pohon kinerja dan cascading dari sasaran perangkat daerah sampai rencana hasil kerja pegawai sesuai PermenPAN-RB 89/2021, lalu cetak bagan, matriks, dan salin ke SKP.">
+<meta property="og:url" content="https://rahmat24434.github.io/pangkatku/pohon-kinerja/">
+<meta property="og:image" content="https://rahmat24434.github.io/pangkatku/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pohon Kinerja dan Cascading SKP", "url": "https://rahmat24434.github.io/pangkatku/pohon-kinerja/", "description": "Susun pohon kinerja dan cascading dari sasaran perangkat daerah sampai rencana hasil kerja pegawai sesuai PermenPAN-RB 89/2021, lalu cetak bagan, matriks, dan salin ke SKP.", "inLanguage": "id", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web, Android, iOS", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "isAccessibleForFree": true}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pangkatku", "item": "https://rahmat24434.github.io/pangkatku/"}, {"@type": "ListItem", "position": 2, "name": "Pohon Kinerja dan Cascading SKP: Susun, Bagan, dan Matriks", "item": "https://rahmat24434.github.io/pangkatku/pohon-kinerja/"}]}]</script>
+</head>
+<body>
+<a class="lewati" href="#isi-utama">Langsung ke isi</a>
+<header class="kepala-situs"><a class="merek" href="../"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="5" fill="#17305C"/><path d="M9 25h18M9 19.5h18M9 14h18" stroke="#D8B25A" stroke-width="3.2" stroke-linecap="round"/><path d="M18 6.5 22 10.5h-8z" fill="#D8B25A"/></svg><span>Pangkatku</span></a><nav class="navigasi" aria-label="Menu utama"><a href="../">Angka kredit</a><a href="../kenaikan-gaji-berkala/">Gaji berkala</a><a href="../pensiun-pns/">Pensiun</a><a href="../contoh-skp/">SKP</a><a href="../rencana-aksi-e-kinerja/">e-Kinerja</a><a href="../berkas-kepegawaian/">Syarat berkas</a><a href="../latihan-uji-kompetensi/">Latihan soal</a></nav></header>
+<main id="isi-utama">
+
+<section class="alat alat-tunggal alat-pohon" data-alat="pohon" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Pohon kinerja dan cascading</h1>
+  <p class="lede">Susun penjabaran kinerja dari sasaran perangkat daerah sampai rencana hasil kerja pegawai, lengkap dengan indikator, target, dan pola cascading. Hasilnya bisa dicetak sebagai bagan atau matriks, dan setiap kinerja bisa disalin ke SKP.</p></div>
+  <div class="pohon-atas">
+    <div class="medan p-judul"><label for="p-judul">Judul pohon</label><input id="p-judul" type="text" maxlength="160" placeholder="Misalnya Pohon kinerja Dinas Kesehatan"></div>
+    <div class="medan p-tahun"><label for="p-tahun">Tahun</label><input id="p-tahun" type="number" inputmode="numeric" min="2020" max="2100"></div>
+    <div class="tombol-baris"><button type="button" class="tombol p-contoh">Muat contoh</button><button type="button" class="tombol tombol-teks p-baru">Mulai dari kosong</button></div>
+  </div>
+  <div class="p-tab" role="tablist" aria-label="Tampilan">
+    <button type="button" role="tab" data-tab="susun" aria-selected="true" aria-controls="p-panel-susun" id="p-tab-susun">Susun</button>
+    <button type="button" role="tab" data-tab="bagan" aria-selected="false" aria-controls="p-panel-bagan" id="p-tab-bagan" tabindex="-1">Bagan</button>
+    <button type="button" role="tab" data-tab="matriks" aria-selected="false" aria-controls="p-panel-matriks" id="p-tab-matriks" tabindex="-1">Matriks</button>
+  </div>
+  <div data-panel="susun" id="p-panel-susun" role="tabpanel" aria-labelledby="p-tab-susun">
+    <p class="pohon-ringkas bantu" aria-live="polite"></p>
+    <div class="pohon-susun"><nav class="pohon-wadah" aria-label="Daftar kinerja"><ul class="pohon-daftar"></ul></nav><form class="pohon-ubah isian" autocomplete="off" onsubmit="return false"></form></div>
+  </div>
+  <div data-panel="bagan" id="p-panel-bagan" role="tabpanel" aria-labelledby="p-tab-bagan" hidden>
+    <div class="bagan-alat"><div class="medan"><label for="p-cabang">Tampilkan mulai dari</label><select id="p-cabang"></select></div>
+    <div class="tombol-baris"><button type="button" class="tombol tombol-utama p-cetak-bagan">Cetak bagan</button><button type="button" class="tombol p-unduh-svg">Unduh gambar SVG</button></div></div>
+    <div class="bagan-wadah"></div>
+  </div>
+  <div data-panel="matriks" id="p-panel-matriks" role="tabpanel" aria-labelledby="p-tab-matriks" hidden>
+    <div class="tombol-baris"><button type="button" class="tombol tombol-utama p-salin-matriks">Salin tabel</button><button type="button" class="tombol p-csv">Unduh CSV</button><button type="button" class="tombol p-cetak-matriks">Cetak matriks</button></div>
+    <div class="tabel-wadah"><table class="matriks"></table></div>
+  </div>
+  <div class="cadangan"><p>Pohon tersimpan di peramban perangkat ini. Unduh berkasnya untuk cadangan atau untuk dibuka rekan di perangkat lain.</p>
+    <div class="tombol-baris"><button type="button" class="tombol p-unduh-json">Unduh berkas pohon</button><label class="tombol">Buka berkas pohon<input type="file" class="p-pulihkan sr" accept=".json,application/json"></label></div>
+    <p class="p-info bantu" role="status"></p></div>
+</section>
+<div class="isi">
+
+<aside class="dukung" hidden><p>Hitungan ini membantu? Pangkatku gratis dan tanpa iklan. <a href="https://saweria.co/raditsalju" target="_blank" rel="noopener">Dukung lewat Saweria</a> agar tetap diperbarui saat aturan berubah.</p></aside>
+<section><h2>Apa itu pohon kinerja</h2>
+<p>Pohon kinerja adalah alat bantu organisasi untuk mengawal logika sebab-akibat antara hasil yang ingin dicapai dan kinerja yang mendukungnya. PermenPAN-RB 89/2021 menyusunnya dalam lima tahap:</p>
+<ol><li>Menentukan hasil (outcome) yang akan dijabarkan.</li><li>Menentukan faktor kunci keberhasilannya.</li><li>Menguraikan faktor kunci itu sampai kondisi yang paling operasional.</li><li>Merumuskan indikator kinerja.</li><li>Menerjemahkan pohon kinerja ke dalam perencanaan dan kinerja setiap jabatan.</li></ol>
+<p>Kerjakan tahapnya berurutan tanpa melompat. Satu pohon sebaiknya menjabarkan satu outcome, dan indikatornya memenuhi kriteria SMART: spesifik, terukur, dapat dicapai, relevan, dan berbatas waktu.</p></section>
+<section><h2>Tingkat kinerja di pemerintah daerah</h2>
+<div class="tabel-wadah"><table><thead><tr><th>Jabatan</th><th>Tingkat kinerja</th></tr></thead><tbody><tr><td>Kepala daerah</td><td>Strategis daerah</td></tr><tr><td>Kepala perangkat daerah</td><td>Strategis bidang urusan</td></tr><tr><td>Administrator (eselon III)</td><td>Taktis: outcome antara</td></tr><tr><td>Pengawas (eselon IV) dan jabatan fungsional</td><td>Operasional: outcome langsung dan output aktivitas</td></tr></tbody></table></div>
+<p>Pemilik kinerja di bawah pengawas, yaitu pejabat fungsional dan pelaksana, menurunkannya menjadi rencana hasil kerja dalam SKP. Kinerja induknya menjadi "rencana hasil kerja atasan yang diintervensi". Bila sebuah outcome antara juga menjadi kinerja organisasi lain, catat sebagai kinerja lintas unit (crosscutting).</p></section>
+<section><h2>Cascading langsung dan tidak langsung</h2>
+<div class="dua-kolom"><div><h3>Langsung (direct)</h3><p>Anggota tim mendapat sasaran yang sama dengan pimpinannya dan berkontribusi langsung. Pembagiannya bisa menurut aspek atau tahapan, menurut wilayah, atau dengan membagi beban target kuantitatif. Contoh: target 12 aplikasi diuji dibagi dua orang, masing-masing 6 aplikasi.</p></div>
+<div><h3>Tidak langsung (non-direct)</h3><p>Kinerja tim belum berkontribusi langsung pada kinerja atasan. Pendekatan layanan cocok untuk unit pendukung seperti kesekretariatan. Pendekatan output menetapkan output utama beserta tahapan (milestone) yang menghasilkannya.</p></div></div>
+<p>Setelah pohon selesai, salin rencana hasil kerja pegawai ke <a href="../contoh-skp/">contoh SKP</a>, lalu turunkan menjadi <a href="../rencana-aksi-e-kinerja/">rencana aksi</a>.</p></section>
+<section><h2>Pertanyaan umum</h2><dl class="faq"><dt>Apakah harus dimulai dari kepala daerah?</dt><dd>Tidak. Pohon bisa dimulai dari kinerja kepala perangkat daerah, kepala bidang, atau ketua tim, sesuai bagian yang sedang Anda susun.</dd><dt>Bagaimana membagikan pohon ke rekan?</dt><dd>Unduh berkas pohon, lalu kirimkan. Rekan membukanya dengan tombol Buka berkas pohon di halaman ini. Bagan juga bisa diunduh sebagai gambar SVG.</dd><dt>Apakah data pohon dikirim ke server?</dt><dd>Tidak. Pohon disimpan di peramban perangkat Anda.</dd></dl>
+<p class="sumber">Dasar hukum dan sumber: <a href="https://peraturan.go.id/files/bn1570-2021.pdf" target="_blank" rel="noopener">PermenPAN-RB 89/2021 tentang Penjenjangan Kinerja Instansi Pemerintah</a>; <a href="https://www.bkn.go.id/wp-content/uploads/2022/09/Pedoman-IKU-dan-Cascading.pdf" target="_blank" rel="noopener">BKN: Pedoman IKU dan Cascading</a>; <a href="https://www.peraturan.go.id/files/bn155-2022.pdf" target="_blank" rel="noopener">PermenPAN-RB 6/2022 tentang Pengelolaan Kinerja Pegawai ASN</a>.</p></section>
+<section><h2>Alat gratis lainnya</h2><div class="saudara"><a href="https://rahmat24434.github.io/bendaharaku/" target="_blank" rel="noopener"><strong>Bendaharaku</strong><span>Pajak belanja, honorarium, dan perjalanan dinas</span></a><a href="https://rahmat24434.github.io/suratku/" target="_blank" rel="noopener"><strong>Suratku</strong><span>Nota dinas, KAK, RAB, dan formulir cuti</span></a><a href="https://rahmat24434.github.io/hitungku/" target="_blank" rel="noopener"><strong>Hitungku</strong><span>Kalkulator gaji, PPh 21, dan THR</span></a><a href="https://rahmat24434.github.io/siapcpns/" target="_blank" rel="noopener"><strong>SiapCPNS</strong><span>Latihan soal dan simulasi CAT</span></a><a href="https://rahmat24434.github.io/alatku/" target="_blank" rel="noopener"><strong>Alatku</strong><span>Kompres PDF dan foto, ubah ukuran gambar</span></a><a href="https://rahmat24434.github.io/pasfotoku/" target="_blank" rel="noopener"><strong>PasFotoku</strong><span>Ganti latar pas foto merah atau biru</span></a><a href="https://rahmat24434.github.io/cvku/" target="_blank" rel="noopener"><strong>CVku</strong><span>Buat CV ATS dan surat lamaran</span></a><a href="https://rahmat24434.github.io/psikotesku/" target="_blank" rel="noopener"><strong>Psikotesku</strong><span>Latihan psikotes Kraepelin dan Pauli</span></a><a href="https://rahmat24434.github.io/tanahku/" target="_blank" rel="noopener"><strong>Tanahku</strong><span>Hitung luas tanah dan satuan daerah</span></a></div></section>
+</div>
+</main>
+
+<footer class="kaki"><div class="kaki-dalam">
+<div><h2>Pangkatku</h2><ul><li><a href="../">Kalkulator kenaikan pangkat</a></li><li><a href="../konversi-angka-kredit/">Konversi predikat ke angka kredit</a></li><li><a href="../tabel-angka-kredit/">Tabel kebutuhan angka kredit</a></li><li><a href="../kenaikan-gaji-berkala/">Kenaikan gaji berkala</a></li><li><a href="../tabel-gaji-pns/">Tabel gaji PNS 2026</a></li><li><a href="../pensiun-pns/">Kalkulator pensiun</a></li><li><a href="../cek-nip/">Arti NIP</a></li><li><a href="../contoh-skp/">Contoh SKP</a></li><li><a href="../pohon-kinerja/">Pohon kinerja dan cascading</a></li><li><a href="../rencana-aksi-e-kinerja/">Rencana aksi e-Kinerja</a></li><li><a href="../laporan-harian-asn/">Laporan harian ASN</a></li><li><a href="../berkas-kepegawaian/">Syarat berkas kepegawaian</a></li><li><a href="../latihan-uji-kompetensi/">Latihan uji kompetensi</a></li><li><a href="../latihan-soal-ujian-dinas/">Latihan ujian dinas</a></li></ul></div>
+<div><h2>Alat lain</h2><ul><li><a href="https://rahmat24434.github.io/bendaharaku/" target="_blank" rel="noopener">Bendaharaku: pajak belanja, honorarium, dan perjalanan dinas</a></li><li><a href="https://rahmat24434.github.io/suratku/" target="_blank" rel="noopener">Suratku: nota dinas, KAK, RAB, dan formulir cuti</a></li><li><a href="https://rahmat24434.github.io/hitungku/" target="_blank" rel="noopener">Hitungku: kalkulator gaji, PPh 21, dan THR</a></li><li><a href="https://rahmat24434.github.io/siapcpns/" target="_blank" rel="noopener">SiapCPNS: latihan soal dan simulasi CAT</a></li><li><a href="https://rahmat24434.github.io/alatku/" target="_blank" rel="noopener">Alatku: kompres PDF dan foto, ubah ukuran gambar</a></li><li><a href="https://rahmat24434.github.io/pasfotoku/" target="_blank" rel="noopener">PasFotoku: ganti latar pas foto merah atau biru</a></li><li><a href="https://rahmat24434.github.io/cvku/" target="_blank" rel="noopener">CVku: buat CV ATS dan surat lamaran</a></li><li><a href="https://rahmat24434.github.io/psikotesku/" target="_blank" rel="noopener">Psikotesku: latihan psikotes Kraepelin dan Pauli</a></li><li><a href="https://rahmat24434.github.io/tanahku/" target="_blank" rel="noopener">Tanahku: hitung luas tanah dan satuan daerah</a></li></ul></div>
+<div><h2>Info</h2><ul><li><a href="../tentang/">Tentang</a></li><li><a href="../privasi/">Privasi</a></li></ul><p>Gratis, tanpa iklan, dan bukan situs resmi pemerintah.</p><p><a href="https://saweria.co/raditsalju" target="_blank" rel="noopener">Dukung di Saweria</a></p></div>
+</div></footer>
+<script type="application/json" id="cfg">{"akar": "../", "sw": "../sw.js"}</script>
+<script type="module" src="../assets/js/app.js?v=c53553652b"></script>
+</body>
+</html>

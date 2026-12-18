@@ -5,6 +5,8 @@ import { indeks, tahunDari, namaBulan, tmt, indeksHariIni, lamaBulan, fAK, akTah
 import { JABATAN, BERAKHLAK } from './skp.js?v=41d4b209b5';
 import { alatUji } from './uji.js?v=f253f8d045';
 import { alatRencanaAksi, alatHarian } from './kinerja.js?v=bc04327e4d';
+import { alatBerkas } from './berkas.js?v=681c5ebf4d';
+import { alatPohon } from './pohon.js?v=82062d0875';
 
 const cfg = JSON.parse(document.getElementById('cfg').textContent);
 const $ = (s, r = document) => r.querySelector(s);
@@ -378,7 +380,7 @@ function alatSKP(akar) {
   if (wadahNilai) wadahNilai.innerHTML = BERAKHLAK.map(([n, pp]) => `<div><h3>${n}</h3><ul>${pp.map((p) => `<li>${p}</li>`).join('')}</ul></div>`).join('');
 }
 
-const ALAT = { karier: alatKarier, konversi: alatKonversi, kgb: alatKGB, 'tabel-gaji': alatTabelGaji, pensiun: alatPensiun, nip: alatNIP, skp: alatSKP, uji: alatUji, 'rencana-aksi': alatRencanaAksi, harian: alatHarian };
+const ALAT = { karier: alatKarier, konversi: alatKonversi, kgb: alatKGB, 'tabel-gaji': alatTabelGaji, pensiun: alatPensiun, nip: alatNIP, skp: alatSKP, uji: alatUji, 'rencana-aksi': alatRencanaAksi, harian: alatHarian, berkas: alatBerkas, pohon: alatPohon };
 $$('[data-alat]').forEach((a) => { const f = ALAT[a.dataset.alat]; if (f) f(a); });
 
 // Statistik kunjungan anonim (GoatCounter, tanpa cookie, tanpa isian). Kodenya: /alatku/assets/stat.js

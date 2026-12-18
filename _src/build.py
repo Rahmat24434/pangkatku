@@ -40,6 +40,20 @@ SUMBER = {
     "uu25_2004": ("UU 25/2004 tentang Sistem Perencanaan Pembangunan Nasional", "https://peraturan.bpk.go.id/Details/40694/uu-no-25-tahun-2004"),
     "uu43": ("UU 43/2009 tentang Kearsipan", "https://peraturan.go.id/files/uu43-2009.pdf"),
     "sebkn10": ("SE Kepala BKN 10/2024 tentang Pedoman Ujian Dinas dan UPKP dengan Metode CAT BKN", "https://cat.bkn.go.id/assets/doc/se_no_10_tahun_2024.pdf"),
+    "bkn2_2025": ("Peraturan BKN 2/2025 tentang Kenaikan Pangkat Reguler PNS", "https://peraturan.go.id/files/peraturan-bkn-no-2-tahun-2025.pdf"),
+    "se16": ("SE Kepala BKN 16/2023 tentang Penjelasan atas Periodisasi Kenaikan Pangkat PNS", "https://www.bkn.go.id/unggahan/2023/05/SE-16-TAHUN-2023.pdf"),
+    "sedeputi2025": ("Surat Deputi BKN 10844/B-MP.01.01/SD/D/2024 tentang Layanan Kenaikan Pangkat dan Pencantuman Gelar Tahun 2025", "https://bkn.go.id/unggahan/2025/01/Surat-Edara-Deputi_Layanan-Kenaikan-Pangkat-dan-Pencantuman-Gelar-Tahun-2025-_10844_B-MP.01.01_SD_D_202.pdf"),
+    "bukusaku": ("BKN: Buku Saku Kenaikan Pangkat Jabatan Struktural", "https://www.bkn.go.id/wp-content/uploads/2025/10/Buku-Saku-Kenaikan-Pangkat-Jabatan-Struktural-dan-Pangkatnya-masih-satu-tingkat-dibawah-Jenjang-Pangkat-Terendah.pdf"),
+    "kppi": ("BKN: Booklet Tanya-Jawab Kenaikan Pangkat Penyesuaian Ijazah (Desember 2025)", "https://www.bkn.go.id/wp-content/uploads/2025/12/Booklet-Kenaikan-Pangkat-Penyesuaian-Ijazah-KPPI.pdf"),
+    "kotabaru": ("Contoh daftar persyaratan usul kenaikan pangkat jabatan fungsional, BKPSDM Kabupaten Kotabaru", "https://bkpsdm.kotabarukab.go.id/web/ceklist/mp_2025-05-22_06-05-1607-PERSYARATAN%20USUL%20KENAIKAN%20PANGKAT%20JABATAN%20FUNGSIONAL%20TERTENTU.pdf"),
+    "bkn2_2018": ("Peraturan BKN 2/2018 tentang Pedoman Pertimbangan Teknis Pensiun PNS dan Pensiun Janda/Duda PNS", "https://peraturan.go.id/files/bn387-2018.pdf"),
+    "lkjbkn2025": ("BKN: Laporan Kinerja Tahun 2025", "https://www.bkn.go.id/storage/2026/06/Laporan-Kinerja-BKN-Tahun-2025.pdf"),
+    "bkn5_2019": ("Peraturan BKN 5/2019 tentang Tata Cara Pelaksanaan Mutasi", "https://peraturan.go.id/files/BN+391-2019.pdf"),
+    "bkn24_2017": ("Peraturan BKN 24/2017 tentang Tata Cara Pemberian Cuti PNS", "https://peraturan.bpk.go.id/Details/140909/peraturan-bkn-no-24-tahun-2017"),
+    "bkn7_2021": ("Peraturan BKN 7/2021 tentang Perubahan atas Peraturan BKN 24/2017", "https://peraturan.go.id/files/bn842-2021.pdf"),
+    "se3_2025": ("SE Kepala BKN 3/2025 tentang Penjelasan terkait Layanan Pencantuman Gelar ASN", "https://manokwari.bkn.go.id/uploads/documents/01JZ9JGHMRJD7ZM400QV0DY14Q.pdf"),
+    "permenpan89": ("PermenPAN-RB 89/2021 tentang Penjenjangan Kinerja Instansi Pemerintah", "https://peraturan.go.id/files/bn1570-2021.pdf"),
+    "ikubkn": ("BKN: Pedoman IKU dan Cascading", "https://www.bkn.go.id/wp-content/uploads/2022/09/Pedoman-IKU-dan-Cascading.pdf"),
 }
 
 
@@ -59,7 +73,23 @@ def sidik(b):
     return hashlib.sha1(b if isinstance(b, bytes) else b.encode()).hexdigest()[:10]
 
 
-URUT = ["angka", "data", "hitung", "skp", "soal", "uji", "kinerja", "app"]
+import data_berkas as DB
+
+
+def _id_butir(t):
+    return hashlib.sha1(t.encode()).hexdigest()[:8]
+
+
+for _l in DB.LAYANAN:
+    for _v in _l["varian"]:
+        for _b in _v["syarat"] + _v["berkas"]:
+            _b["id"] = _id_butir(_l["id"] + _v["id"] + _b["t"])
+tulis("assets/js/berkas-data.js", "// Dibuat oleh _src/build.py dari _src/data_berkas.py. Jangan diubah langsung.\n"
+      f"export const LAYANAN = {json.dumps(DB.LAYANAN, ensure_ascii=False)};\n"
+      f"export const KONDISI = {json.dumps(DB.KONDISI, ensure_ascii=False)};\n"
+      f"export const SUMBER_BERKAS = {json.dumps({k: v[0] for k, v in SUMBER.items()}, ensure_ascii=False)};\n")
+
+URUT = ["angka", "data", "hitung", "skp", "soal", "uji", "kinerja", "berkas-data", "berkas", "pohon", "app"]
 V = {}
 for n in URUT:
     p = f"assets/js/{n}.js"
@@ -84,7 +114,7 @@ def rp(n):
 
 LOGO = ('<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="5" fill="#17305C"/>'
         '<path d="M9 25h18M9 19.5h18M9 14h18" stroke="#D8B25A" stroke-width="3.2" stroke-linecap="round"/><path d="M18 6.5 22 10.5h-8z" fill="#D8B25A"/></svg>')
-NAV = [("", "Angka kredit"), ("kenaikan-gaji-berkala/", "Gaji berkala"), ("pensiun-pns/", "Pensiun"), ("contoh-skp/", "SKP"), ("rencana-aksi-e-kinerja/", "e-Kinerja"), ("latihan-uji-kompetensi/", "Latihan soal")]
+NAV = [("", "Angka kredit"), ("kenaikan-gaji-berkala/", "Gaji berkala"), ("pensiun-pns/", "Pensiun"), ("contoh-skp/", "SKP"), ("rencana-aksi-e-kinerja/", "e-Kinerja"), ("berkas-kepegawaian/", "Syarat berkas"), ("latihan-uji-kompetensi/", "Latihan soal")]
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 
 
@@ -168,7 +198,7 @@ def h_beranda(akar):
 <li>Lulus <a href="{akar}latihan-uji-kompetensi/">uji kompetensi</a>.</li>
 <li>Tersedia kebutuhan jabatan pada jenjang tujuan.</li>
 <li>Predikat kinerja paling rendah Baik dalam 1 tahun terakhir.</li></ul></div></div>
-<p>Sejak 1 Oktober 2025, usul kenaikan pangkat PNS bisa diajukan setiap bulan dengan TMT tanggal 1 (Peraturan BKN 4/2025). Kebutuhan angka kredit lengkap ada di <a href="{akar}tabel-angka-kredit/">tabel angka kredit</a>.</p></section>
+<p>Sejak 1 Oktober 2025, usul kenaikan pangkat PNS bisa diajukan setiap bulan dengan TMT tanggal 1 (Peraturan BKN 4/2025). Kebutuhan angka kredit lengkap ada di <a href="{akar}tabel-angka-kredit/">tabel angka kredit</a>, dan berkas yang perlu disiapkan ada di <a href="{akar}syarat-kenaikan-pangkat/#jf">daftar periksa kenaikan pangkat</a>.</p></section>
 <section><h2>Pertanyaan umum</h2>{faq([
         ("Apakah sisa angka kredit terbawa setelah naik pangkat?", "Ya, selama masih di jenjang yang sama. Angka kredit dihitung kumulatif dalam satu jenjang, misalnya Ahli Madya butuh 150 untuk IV/b dan 300 untuk IV/c. Setelah naik jenjang, sisa angka kredit tidak dipakai lagi untuk kenaikan pangkat berikutnya."),
         ("Naik jenjang dan naik pangkat jatuh bersamaan, mana dulu?", "Kenaikan jenjang diproses lebih dulu, lalu kenaikan pangkat memakai angka kredit yang sama. Contoh: Ahli Pertama III/b dengan angka kredit 100 naik jenjang ke Ahli Muda, kemudian naik pangkat ke III/c."),
@@ -342,7 +372,7 @@ def h_pensiun(akar):
 <section><h2>Rumus pensiun pokok</h2>
 <p class="rumus">Pensiun pokok = 2,5% × masa kerja (tahun) × gaji pokok terakhir</p>
 <p>Hasilnya paling sedikit 40% dan paling banyak 75% dari gaji pokok terakhir, sehingga masa kerja 30 tahun atau lebih sudah mencapai batas 75%. Pensiun pokok terendah saat ini Rp1.748.100 (PP 8/2024). Hak pensiun karena batas usia mensyaratkan masa kerja untuk pensiun paling sedikit 10 tahun.</p>
-<p>Perkiraan di sini memakai tabel gaji yang berlaku sekarang dan menganggap golongan tidak berubah sampai pensiun. Penetapan resmi dilakukan BKN dan pembayarannya oleh Taspen.</p></section>
+<p>Perkiraan di sini memakai tabel gaji yang berlaku sekarang dan menganggap golongan tidak berubah sampai pensiun. Penetapan resmi dilakukan BKN dan pembayarannya oleh Taspen. Berkas usul pensiun bisa dicek di <a href="{akar}syarat-pensiun-pns/">daftar periksa pensiun</a>.</p></section>
 <section><h2>Pertanyaan umum</h2>{faq([
         ("Bisakah pensiun lebih awal?", "Bisa melalui pemberhentian atas permintaan sendiri. Untuk tetap mendapat hak pensiun, PP 11/2017 mensyaratkan usia paling rendah 45 tahun dengan masa kerja paling sedikit 20 tahun."),
         ("Apakah masa honorer dihitung?", "Masa kerja untuk pensiun dihitung sejak pengangkatan sebagai CPNS. Masa kerja lain hanya dihitung bila sudah ditetapkan melalui peninjauan masa kerja."),
@@ -397,7 +427,7 @@ def h_skp(akar):
 {DUKUNG}
 <section><h2>Cara menyusun rencana hasil kerja</h2>
 <ol>
-<li>Mulai dari SKP atasan langsung. Pilih RHK atasan yang Anda dukung, lalu turunkan menjadi hasil kerja Anda sendiri.</li>
+<li>Mulai dari SKP atasan langsung. Pilih RHK atasan yang Anda dukung, lalu turunkan menjadi hasil kerja Anda sendiri. Untuk memetakan seluruh unit, susun dulu <a href="{akar}pohon-kinerja/">pohon kinerja</a>.</li>
 <li>Rumuskan RHK sebagai hasil, bukan kegiatan. Tulis "tersusunnya laporan uji kerentanan", bukan "melakukan pengujian".</li>
 <li>Beri ukuran untuk aspek kuantitas, kualitas, dan waktu. Biaya boleh ditambahkan bila relevan.</li>
 <li>Pastikan target bisa dibuktikan. Siapkan bukti dukung sejak awal, misalnya laporan, berita acara, atau tangkapan layar sistem.</li>
@@ -590,8 +620,201 @@ def h_harian(akar):
             "jenis": "alat", "alat": alat, "isi": isi}
 
 
+# ---------------------------------------------------------------- daftar periksa berkas kepegawaian
+INFO_LAYANAN = {
+    "kp": {"h1": "Syarat dan berkas kenaikan pangkat PNS",
+           "judul": "Syarat Kenaikan Pangkat PNS: Reguler, Fungsional, Struktural, dan Penyesuaian Ijazah | Pangkatku",
+           "desk": "Daftar periksa syarat dan berkas kenaikan pangkat PNS reguler, jabatan fungsional, struktural, dan penyesuaian ijazah (KPPI) menurut aturan BKN terbaru. Centang yang sudah siap, lalu cetak.",
+           "lede": "Pilih jenis kenaikan pangkat dan situasi Anda. Daftar menampilkan syarat dan berkas yang relevan, dan centang Anda tersimpan di perangkat ini.",
+           "faq": [("Berapa kali usul kenaikan pangkat dalam setahun?", "Sejak 1 Oktober 2025, periode kenaikan pangkat ada 12 kali setahun, setiap tanggal 1 (Peraturan BKN 4/2025)."),
+                   ("Apakah PNS bisa mengusulkan kenaikan pangkat sendiri?", "Tidak. Usul diajukan pejabat pembina kepegawaian melalui unit kepegawaian instansi lewat SIASN, lalu BKN memberi pertimbangan teknis."),
+                   ("Apa beda pencantuman gelar dan kenaikan pangkat penyesuaian ijazah?", "Pencantuman gelar hanya mencatat gelar tanpa mengubah golongan. Kenaikan pangkat penyesuaian ijazah (KPPI) menaikkan golongan sesuai ijazah.")]},
+    "pensiun": {"h1": "Syarat dan berkas pensiun PNS",
+                "judul": "Syarat Berkas Pensiun PNS: Batas Usia, Janda/Duda, dan Atas Permintaan Sendiri | Pangkatku",
+                "desk": "Daftar periksa berkas usul pensiun PNS karena batas usia, pensiun janda atau duda, dan atas permintaan sendiri menurut Peraturan BKN 2/2018, termasuk DPCP dan surat pernyataan.",
+                "lede": "Pilih jenis pensiun dan situasi Anda, lalu centang berkas yang sudah siap. Daftar bisa dicetak untuk dibawa ke unit kepegawaian.",
+                "faq": [("Kapan berkas pensiun mulai disiapkan?", "Sekitar 15 bulan sebelum batas usia pensiun, BKN menyampaikan daftar nominatif dan DPCP kepada instansi. Mulailah menyiapkan dokumen pendukung sejak saat itu."),
+                        ("Apa itu DPCP?", "Data perorangan calon penerima pensiun, dokumen utama usul pensiun yang dicocokkan dengan dokumen pendukung lalu ditandatangani."),
+                        ("Kapan saya mencapai batas usia pensiun?", "Hitung tanggal pensiun dan perkiraan pensiun pokok di <a href=\"{akar}pensiun-pns/\">kalkulator pensiun</a>.")]},
+    "mutasi": {"h1": "Syarat dan berkas mutasi PNS",
+               "judul": "Syarat Mutasi PNS Pindah Instansi dan Berkasnya | Pangkatku",
+               "desk": "Daftar periksa syarat dan berkas mutasi PNS antar-kabupaten/kota, antarprovinsi, dan antara instansi daerah dan pusat menurut Peraturan BKN 5/2019.",
+               "lede": "Centang berkas yang sudah siap. Label di samping berkas menunjukkan dokumen yang disiapkan instansi asal atau instansi penerima.",
+               "faq": [("Siapa yang menetapkan mutasi?", "Gubernur untuk mutasi antar-kabupaten/kota dalam satu provinsi, Menteri Dalam Negeri untuk mutasi antarprovinsi, dan Kepala BKN untuk mutasi antara instansi daerah dan pusat, masing-masing setelah pertimbangan teknis BKN."),
+                       ("Berapa lama sekali PNS bisa dimutasi?", "Mutasi dilakukan paling singkat 2 tahun dan paling lama 5 tahun sekali (Pasal 2 ayat 3 Peraturan BKN 5/2019).")]},
+    "cuti": {"h1": "Syarat dan berkas cuti PNS",
+             "judul": "Syarat Cuti PNS dan Lampirannya: Tahunan, Sakit, Melahirkan, Alasan Penting | Pangkatku",
+             "desk": "Daftar periksa syarat dan lampiran cuti PNS: cuti tahunan, besar, sakit, melahirkan, karena alasan penting, dan di luar tanggungan negara.",
+             "lede": "Pilih jenis cuti dan situasi Anda untuk melihat syarat dan lampiran yang perlu disiapkan.",
+             "faq": [("Apakah cuti sakit satu hari tetap perlu surat dokter?", "Ya. Sejak PP 17/2020, PNS yang sakit, termasuk satu hari, mengajukan cuti sakit secara tertulis dengan melampirkan surat keterangan dokter."),
+                     ("Di mana membuat formulir cuti?", "Formulir permintaan cuti bisa dibuat di <a href=\"https://rahmat24434.github.io/suratku/formulir-cuti-asn/\" target=\"_blank\" rel=\"noopener\">Suratku</a>, dan lama cuti dalam hari kerja bisa dihitung dengan <a href=\"https://rahmat24434.github.io/suratku/kalkulator-cuti-asn/\" target=\"_blank\" rel=\"noopener\">kalkulator cuti</a>.")]},
+    "gelar": {"h1": "Syarat dan berkas pencantuman gelar ASN",
+              "judul": "Syarat Pencantuman Gelar ASN Menurut SE BKN 3/2025 | Pangkatku",
+              "desk": "Daftar periksa syarat dan berkas pencantuman gelar akademik atau vokasi bagi ASN menurut SE Kepala BKN 3/2025, beserta bedanya dengan kenaikan pangkat penyesuaian ijazah.",
+              "lede": "Centang syarat dan berkas yang sudah siap. SE Kepala BKN 3/2025 tidak memuat daftar berkas, jadi butir yang ditandai berasal dari kebiasaan unit kepegawaian.",
+              "faq": [("Apakah pencantuman gelar menaikkan golongan?", "Tidak. Untuk naik golongan karena ijazah, gunakan <a href=\"{akar}syarat-kenaikan-pangkat/#kppi\">kenaikan pangkat penyesuaian ijazah</a>."),
+                      ("Kapan sebaiknya mengusulkan pencantuman gelar?", "Bila sekaligus memenuhi syarat kenaikan pangkat, usulkan pencantuman gelar lebih dulu sesuai linimasa sebelum periode kenaikan pangkat.")]},
+}
+
+
+def alat_berkas(h1, lede, layanan):
+    return f"""
+<section class="alat alat-tunggal alat-berkas" data-alat="berkas" data-layanan="{layanan}" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">{h1}</h1><p class="lede">{lede}</p></div>
+  <h2 class="b-judul-cetak"></h2>
+  <div class="berkas-pilih">
+    <div class="medan"><label for="b-layanan">Layanan</label><select id="b-layanan"></select></div>
+    <div class="segmen b-varian" role="radiogroup" aria-label="Jenis layanan"></div>
+  </div>
+  <p class="b-ringkas bantu"></p>
+  <div class="berkas-isi">
+    <fieldset class="b-situasi"><legend>Situasi Anda</legend><p class="bantu">Centang yang sesuai agar berkas tambahan ikut tampil.</p><div class="b-kondisi"></div></fieldset>
+    <div class="b-daftar">
+      <div class="b-kemajuan" aria-live="polite"></div>
+      <h3>Syarat</h3><ul class="b-syarat b-cek"></ul>
+      <h3>Berkas</h3><ul class="b-berkas b-cek"></ul>
+      <form class="b-tambah"><label class="sr" for="b-tambah">Tambah berkas lain</label><input id="b-tambah" type="text" maxlength="160" placeholder="Tambah berkas yang diminta unit kepegawaian Anda"><button type="submit" class="tombol">Tambah</button></form>
+      <div class="b-info"></div>
+      <div class="tombol-baris"><button type="button" class="tombol tombol-utama b-cetak">Cetak daftar</button><button type="button" class="tombol b-salin">Salin daftar</button><button type="button" class="tombol tombol-teks b-atur-ulang">Hapus centang</button></div>
+    </div>
+  </div>
+  <p class="b-catatan">{DB.CATATAN}</p>
+</section>"""
+
+
+def _syarat_html(v):
+    return "<ul>" + "".join(f"<li>{html.escape(x['t'])}</li>" for x in v["syarat"]) + "</ul>"
+
+
+def _berkas_html(v):
+    out = []
+    for b in v["berkas"]:
+        k = b.get("k")
+        syarat = ""
+        if k:
+            ks = k if isinstance(k, list) else [k]
+            bag = [("bila tidak " if x.startswith("!") else "bila ") + DB.KONDISI[x.lstrip("!")][0].lower() + DB.KONDISI[x.lstrip("!")][1:] for x in ks]
+            syarat = " (" + " atau ".join(bag).replace("bila tidak dinyatakan hilang", "kecuali bila dinyatakan hilang") + ")"
+        tag = f' <span class="label-kecil">{html.escape(b["dari"])}</span>' if b.get("dari") else ""
+        tag += ' <span class="label-kecil">sering diminta instansi</span>' if b.get("umum") else ""
+        out.append(f"<li>{html.escape(b['t'])}{html.escape(syarat)}{tag}</li>")
+    return "<ul>" + "".join(out) + "</ul>"
+
+
+def h_berkas_layanan(lid):
+    L = next(x for x in DB.LAYANAN if x["id"] == lid)
+    I = INFO_LAYANAN[lid]
+
+    def fn(akar):
+        alat = alat_berkas(I["h1"], I["lede"], lid)
+        bagian = ""
+        for v in L["varian"]:
+            judul = v.get("judul") or L["nama"]
+            info = "".join(f"<p>{html.escape(x['t'])}</p>" for x in v["info"])
+            bagian += f"""<section id="{v['id']}-rinci"><h2>{judul}</h2><p>{html.escape(v['ringkas'])}</p>
+<div class="dua-kolom"><div><h3>Syarat</h3>{_syarat_html(v)}</div><div><h3>Berkas</h3>{_berkas_html(v)}</div></div>{info}</section>
+"""
+        lain = "".join(f'<li><a href="{akar}{x["slug"]}">{INFO_LAYANAN[x["id"]]["h1"]}</a></li>' for x in DB.LAYANAN if x["id"] != lid)
+        kunci = []
+        for v in L["varian"]:
+            for k in v["sumber"]:
+                if k not in kunci:
+                    kunci.append(k)
+        isi = f"""
+{DUKUNG}
+{bagian}
+<section><h2>Pertanyaan umum</h2>{faq([(q, a.replace("{akar}", akar)) for q, a in I["faq"]])}</section>
+<section><h2>Daftar periksa lainnya</h2><ul>{lain}<li><a href="{akar}berkas-kepegawaian/">Semua daftar periksa berkas kepegawaian</a></li></ul>
+<p class="bantu">{DB.CATATAN}</p>
+{sumber(*kunci)}</section>"""
+        return {"slug": L["slug"], "judul": I["judul"], "desk": I["desk"], "jenis": "alat", "alat": alat, "isi": isi}
+    fn.__name__ = "h_berkas_" + lid
+    return fn
+
+
+def h_berkas(akar):
+    alat = alat_berkas("Daftar periksa berkas kepegawaian", "Syarat dan berkas untuk kenaikan pangkat, pensiun, mutasi, cuti, dan pencantuman gelar. Pilih layanan dan situasi Anda, centang yang sudah siap, lalu cetak atau salin daftarnya.", "kp")
+    daftar = "".join(f'<li><a href="{akar}{L["slug"]}"><b>{INFO_LAYANAN[L["id"]]["h1"]}</b></a>: {", ".join(v["nama"].lower() for v in L["varian"])}.</li>' for L in DB.LAYANAN)
+    isi = f"""
+{DUKUNG}
+<section><h2>Daftar per layanan</h2><ul>{daftar}</ul></section>
+<section><h2>Tips menyiapkan berkas</h2>
+<ul>
+<li>Mutakhirkan data di SIASN lebih dulu. BKN sudah menjalankan kenaikan pangkat reguler otomatis dan penetapan pensiun otomatis untuk sebagian PNS, sehingga data yang keliru bisa menunda layanan.</li>
+<li>Kirim SKP dari e-Kinerja ke SIASN sebelum usul kenaikan pangkat.</li>
+<li>Simpan pindaian setiap SK dalam satu folder dengan nama berkas yang jelas, misalnya jenis SK dan tanggalnya, agar mudah diunggah ulang.</li>
+<li>Tanyakan batas waktu usul ke unit kepegawaian. Periode kenaikan pangkat kini ada setiap bulan, tetapi tiap instansi punya jadwal penerimaan berkas sendiri.</li>
+</ul></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Apakah daftar ini resmi?", "Bukan. Daftar dirangkum dari peraturan dan pedoman BKN yang dicantumkan di setiap halaman. Ikuti daftar dari unit kepegawaian instansi Anda bila berbeda."),
+        ("Mengapa unit kepegawaian meminta berkas yang berbeda?", "Sebagian dokumen sudah tersimpan di SIASN sehingga tidak perlu diunggah ulang, dan instansi bisa menambah persyaratan sesuai kebijakannya. Tambahkan berkas itu sebagai butir sendiri di daftar."),
+        ("Apakah centang saya tersimpan?", "Ya, di peramban perangkat ini saja dan tidak dikirim ke server.")])}
+{sumber("bkn2_2025", "se16", "sedeputi2025", "kppi", "bkn2_2018", "lkjbkn2025", "bkn5_2019", "bkn24_2017", "se3_2025")}</section>"""
+    return {"slug": "berkas-kepegawaian/", "judul": "Daftar Periksa Syarat Berkas Kepegawaian PNS: Kenaikan Pangkat, Pensiun, Mutasi, Cuti | Pangkatku",
+            "desk": "Daftar periksa syarat dan berkas layanan kepegawaian PNS: kenaikan pangkat, pensiun, mutasi, cuti, dan pencantuman gelar, disaring menurut situasi Anda. Bisa dicetak dan disalin.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+# ---------------------------------------------------------------- pohon kinerja
+def h_pohon(akar):
+    alat = f"""
+<section class="alat alat-tunggal alat-pohon" data-alat="pohon" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Pohon kinerja dan cascading</h1>
+  <p class="lede">Susun penjabaran kinerja dari sasaran perangkat daerah sampai rencana hasil kerja pegawai, lengkap dengan indikator, target, dan pola cascading. Hasilnya bisa dicetak sebagai bagan atau matriks, dan setiap kinerja bisa disalin ke SKP.</p></div>
+  <div class="pohon-atas">
+    <div class="medan p-judul"><label for="p-judul">Judul pohon</label><input id="p-judul" type="text" maxlength="160" placeholder="Misalnya Pohon kinerja Dinas Kesehatan"></div>
+    <div class="medan p-tahun"><label for="p-tahun">Tahun</label><input id="p-tahun" type="number" inputmode="numeric" min="2020" max="2100"></div>
+    <div class="tombol-baris"><button type="button" class="tombol p-contoh">Muat contoh</button><button type="button" class="tombol tombol-teks p-baru">Mulai dari kosong</button></div>
+  </div>
+  <div class="p-tab" role="tablist" aria-label="Tampilan">
+    <button type="button" role="tab" data-tab="susun" aria-selected="true" aria-controls="p-panel-susun" id="p-tab-susun">Susun</button>
+    <button type="button" role="tab" data-tab="bagan" aria-selected="false" aria-controls="p-panel-bagan" id="p-tab-bagan" tabindex="-1">Bagan</button>
+    <button type="button" role="tab" data-tab="matriks" aria-selected="false" aria-controls="p-panel-matriks" id="p-tab-matriks" tabindex="-1">Matriks</button>
+  </div>
+  <div data-panel="susun" id="p-panel-susun" role="tabpanel" aria-labelledby="p-tab-susun">
+    <p class="pohon-ringkas bantu" aria-live="polite"></p>
+    <div class="pohon-susun"><nav class="pohon-wadah" aria-label="Daftar kinerja"><ul class="pohon-daftar"></ul></nav><form class="pohon-ubah isian" autocomplete="off" onsubmit="return false"></form></div>
+  </div>
+  <div data-panel="bagan" id="p-panel-bagan" role="tabpanel" aria-labelledby="p-tab-bagan" hidden>
+    <div class="bagan-alat"><div class="medan"><label for="p-cabang">Tampilkan mulai dari</label><select id="p-cabang"></select></div>
+    <div class="tombol-baris"><button type="button" class="tombol tombol-utama p-cetak-bagan">Cetak bagan</button><button type="button" class="tombol p-unduh-svg">Unduh gambar SVG</button></div></div>
+    <div class="bagan-wadah"></div>
+  </div>
+  <div data-panel="matriks" id="p-panel-matriks" role="tabpanel" aria-labelledby="p-tab-matriks" hidden>
+    <div class="tombol-baris"><button type="button" class="tombol tombol-utama p-salin-matriks">Salin tabel</button><button type="button" class="tombol p-csv">Unduh CSV</button><button type="button" class="tombol p-cetak-matriks">Cetak matriks</button></div>
+    <div class="tabel-wadah"><table class="matriks"></table></div>
+  </div>
+  <div class="cadangan"><p>Pohon tersimpan di peramban perangkat ini. Unduh berkasnya untuk cadangan atau untuk dibuka rekan di perangkat lain.</p>
+    <div class="tombol-baris"><button type="button" class="tombol p-unduh-json">Unduh berkas pohon</button><label class="tombol">Buka berkas pohon<input type="file" class="p-pulihkan sr" accept=".json,application/json"></label></div>
+    <p class="p-info bantu" role="status"></p></div>
+</section>"""
+    tingkat = [("Kepala daerah", "Strategis daerah"), ("Kepala perangkat daerah", "Strategis bidang urusan"), ("Administrator (eselon III)", "Taktis: outcome antara"),
+               ("Pengawas (eselon IV) dan jabatan fungsional", "Operasional: outcome langsung dan output aktivitas")]
+    isi = f"""
+{DUKUNG}
+<section><h2>Apa itu pohon kinerja</h2>
+<p>Pohon kinerja adalah alat bantu organisasi untuk mengawal logika sebab-akibat antara hasil yang ingin dicapai dan kinerja yang mendukungnya. PermenPAN-RB 89/2021 menyusunnya dalam lima tahap:</p>
+<ol><li>Menentukan hasil (outcome) yang akan dijabarkan.</li><li>Menentukan faktor kunci keberhasilannya.</li><li>Menguraikan faktor kunci itu sampai kondisi yang paling operasional.</li><li>Merumuskan indikator kinerja.</li><li>Menerjemahkan pohon kinerja ke dalam perencanaan dan kinerja setiap jabatan.</li></ol>
+<p>Kerjakan tahapnya berurutan tanpa melompat. Satu pohon sebaiknya menjabarkan satu outcome, dan indikatornya memenuhi kriteria SMART: spesifik, terukur, dapat dicapai, relevan, dan berbatas waktu.</p></section>
+<section><h2>Tingkat kinerja di pemerintah daerah</h2>
+<div class="tabel-wadah"><table><thead><tr><th>Jabatan</th><th>Tingkat kinerja</th></tr></thead><tbody>{"".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in tingkat)}</tbody></table></div>
+<p>Pemilik kinerja di bawah pengawas, yaitu pejabat fungsional dan pelaksana, menurunkannya menjadi rencana hasil kerja dalam SKP. Kinerja induknya menjadi "rencana hasil kerja atasan yang diintervensi". Bila sebuah outcome antara juga menjadi kinerja organisasi lain, catat sebagai kinerja lintas unit (crosscutting).</p></section>
+<section><h2>Cascading langsung dan tidak langsung</h2>
+<div class="dua-kolom"><div><h3>Langsung (direct)</h3><p>Anggota tim mendapat sasaran yang sama dengan pimpinannya dan berkontribusi langsung. Pembagiannya bisa menurut aspek atau tahapan, menurut wilayah, atau dengan membagi beban target kuantitatif. Contoh: target 12 aplikasi diuji dibagi dua orang, masing-masing 6 aplikasi.</p></div>
+<div><h3>Tidak langsung (non-direct)</h3><p>Kinerja tim belum berkontribusi langsung pada kinerja atasan. Pendekatan layanan cocok untuk unit pendukung seperti kesekretariatan. Pendekatan output menetapkan output utama beserta tahapan (milestone) yang menghasilkannya.</p></div></div>
+<p>Setelah pohon selesai, salin rencana hasil kerja pegawai ke <a href="{akar}contoh-skp/">contoh SKP</a>, lalu turunkan menjadi <a href="{akar}rencana-aksi-e-kinerja/">rencana aksi</a>.</p></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Apakah harus dimulai dari kepala daerah?", "Tidak. Pohon bisa dimulai dari kinerja kepala perangkat daerah, kepala bidang, atau ketua tim, sesuai bagian yang sedang Anda susun."),
+        ("Bagaimana membagikan pohon ke rekan?", "Unduh berkas pohon, lalu kirimkan. Rekan membukanya dengan tombol Buka berkas pohon di halaman ini. Bagan juga bisa diunduh sebagai gambar SVG."),
+        ("Apakah data pohon dikirim ke server?", "Tidak. Pohon disimpan di peramban perangkat Anda.")])}
+{sumber("permenpan89", "ikubkn", "permenpan6")}</section>"""
+    return {"slug": "pohon-kinerja/", "judul": "Pohon Kinerja dan Cascading SKP: Susun, Bagan, dan Matriks | Pangkatku",
+            "desk": "Susun pohon kinerja dan cascading dari sasaran perangkat daerah sampai rencana hasil kerja pegawai sesuai PermenPAN-RB 89/2021, lalu cetak bagan, matriks, dan salin ke SKP.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
 def h_tentang(akar):
-    isi = f"""<section><p>Pangkatku membantu PNS menghitung angka kredit, memperkirakan kenaikan pangkat dan jenjang, menghitung kenaikan gaji berkala, menghitung tanggal pensiun, membaca NIP, menyusun SKP, rencana aksi, dan laporan harian, serta berlatih soal uji kompetensi dan ujian dinas.</p>
+    isi = f"""<section><p>Pangkatku membantu PNS menghitung angka kredit, memperkirakan kenaikan pangkat dan jenjang, menghitung kenaikan gaji berkala, menghitung tanggal pensiun, membaca NIP, menyusun pohon kinerja, SKP, rencana aksi, dan laporan harian, menyiapkan berkas layanan kepegawaian, serta berlatih soal uji kompetensi dan ujian dinas.</p>
 <p>Hitungan mengikuti peraturan yang dicantumkan di setiap halaman dan diperbarui bila aturan berubah. Hasilnya perkiraan untuk perencanaan, bukan penetapan resmi. Penetapan angka kredit, kenaikan pangkat, gaji, dan pensiun tetap dilakukan oleh pejabat yang berwenang, BKN, dan Taspen.</p>
 <p>Pangkatku bukan situs resmi BKN atau instansi pemerintah mana pun. Pangkatku gratis dan tanpa iklan. Bila bermanfaat, Anda bisa <a href="{SAWERIA}" target="_blank" rel="noopener">mendukung lewat Saweria</a>. Huruf Archivo dipakai dengan lisensi SIL Open Font License.</p></section>"""
     return {"slug": "tentang/", "judul": "Tentang Pangkatku", "desk": "Pangkatku adalah kalkulator angka kredit, kenaikan pangkat, gaji berkala, dan pensiun PNS yang gratis.",
@@ -600,7 +823,7 @@ def h_tentang(akar):
 
 def h_privasi(akar):
     isi = """<section><ul>
-<li>Semua hitungan berjalan di perangkat Anda. NIP, tanggal lahir, golongan, angka kredit, catatan laporan harian, dan hasil latihan soal tidak dikirim ke server.</li>
+<li>Semua hitungan berjalan di perangkat Anda. NIP, tanggal lahir, golongan, angka kredit, catatan laporan harian, pohon kinerja, centang daftar berkas, dan hasil latihan soal tidak dikirim ke server.</li>
 <li>Isian terakhir disimpan di penyimpanan peramban perangkat Anda agar tidak perlu diketik ulang. Hapus data situs di pengaturan peramban untuk menghapusnya.</li>
 <li>Situs ini dihosting di GitHub Pages, yang dapat mencatat alamat IP pengunjung untuk keamanan layanannya.</li>
 <li>Untuk mengetahui jumlah pengunjung dan fitur yang paling sering dipakai, situs ini mencatat statistik anonim lewat GoatCounter tanpa cookie: alamat halaman, situs perujuk, jenis peramban, lebar layar, dan perkiraan negara (alamat IP tidak disimpan). Isian, berkas, dan hasil tidak ikut dikirim.</li>
@@ -609,15 +832,15 @@ def h_privasi(akar):
             "jenis": "artikel", "alat": kepala_artikel("Privasi", "Ringkas: data Anda tetap di perangkat Anda."), "isi": isi}
 
 
-HALAMAN = [h_beranda, h_konversi, h_tabel_ak, h_kgb, h_tabel_gaji, h_pensiun, h_nip, h_skp, h_rencana_aksi, h_harian, h_uji_kompetensi, h_ujian_dinas, h_tentang, h_privasi]
+HALAMAN = [h_beranda, h_konversi, h_tabel_ak, h_kgb, h_tabel_gaji, h_pensiun, h_nip, h_skp, h_pohon, h_rencana_aksi, h_harian, h_berkas] + [h_berkas_layanan(x["id"]) for x in DB.LAYANAN] + [h_uji_kompetensi, h_ujian_dinas, h_tentang, h_privasi]
 
 
 def kaki(akar):
     alat = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("", "Kalkulator kenaikan pangkat"), ("konversi-angka-kredit/", "Konversi predikat ke angka kredit"),
                                                                         ("tabel-angka-kredit/", "Tabel kebutuhan angka kredit"), ("kenaikan-gaji-berkala/", "Kenaikan gaji berkala"),
-                                                                        ("tabel-gaji-pns/", "Tabel gaji PNS 2026"), ("pensiun-pns/", "Kalkulator pensiun"), ("cek-nip/", "Arti NIP"), ("contoh-skp/", "Contoh SKP"),
+                                                                        ("tabel-gaji-pns/", "Tabel gaji PNS 2026"), ("pensiun-pns/", "Kalkulator pensiun"), ("cek-nip/", "Arti NIP"), ("contoh-skp/", "Contoh SKP"), ("pohon-kinerja/", "Pohon kinerja dan cascading"),
                                                                         ("rencana-aksi-e-kinerja/", "Rencana aksi e-Kinerja"), ("laporan-harian-asn/", "Laporan harian ASN"),
-                                                                        ("latihan-uji-kompetensi/", "Latihan uji kompetensi"), ("latihan-soal-ujian-dinas/", "Latihan ujian dinas")])
+                                                                        ("berkas-kepegawaian/", "Syarat berkas kepegawaian"), ("latihan-uji-kompetensi/", "Latihan uji kompetensi"), ("latihan-soal-ujian-dinas/", "Latihan ujian dinas")])
     info = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("tentang/", "Tentang"), ("privasi/", "Privasi")])
     sdr = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{n}: {d[0].lower() + d[1:]}</a></li>' for u, n, d in SAUDARA)
     return f"""

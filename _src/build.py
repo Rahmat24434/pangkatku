@@ -422,10 +422,23 @@ def h_nip(akar):
             "jenis": "alat", "alat": alat, "isi": isi}
 
 
+def contoh_skp(j, akar, buka=False):
+    isi = ""
+    for n, r in enumerate(j["rhk"], 1):
+        isi += f'<tbody><tr class="rhk"><th colspan="3" scope="rowgroup">{n}. {html.escape(r["teks"])}</th></tr>' + "".join(
+            f"<tr><td>{a}</td><td>{html.escape(i)}</td><td>{html.escape(t)}</td></tr>" for a, i, t in r["iki"]) + "</tbody>"
+    bukti = list(dict.fromkeys(b for r in j["rhk"] for b in r["bukti"]))
+    nama = html.escape(j["nama"])
+    return f"""<details class="contoh-ra contoh-skp"{" open" if buka else ""}><summary>Contoh SKP {nama}</summary>
+<div class="tabel-wadah"><table><thead><tr><th>Aspek</th><th>Indikator kinerja individu</th><th>Target</th></tr></thead>{isi}</table></div>
+<p><strong>Bukti dukung:</strong> {html.escape(", ".join(b[0].lower() + b[1:] for b in bukti))}.</p>
+<p><a href="#judul" data-jabatan="{j["id"]}">Ubah dan salin contoh SKP {nama}</a></p></details>"""
+
+
 def h_skp(akar):
     alat = f"""
 <section class="alat alat-skp" data-alat="skp" aria-labelledby="judul">
-  <div class="alat-kepala"><h1 id="judul">Contoh SKP dan rencana hasil kerja</h1>
+  <div class="alat-kepala"><h1 id="judul">Contoh SKP 2027 per jabatan</h1>
   <p class="lede">Pilih jabatan untuk mendapat contoh rencana hasil kerja (RHK), indikator, target, rencana aksi, dan bukti dukung. Teksnya bisa langsung diubah, lalu disalin ke e-Kinerja atau dicetak.</p></div>
   <form class="isian isian-baris" autocomplete="off" onsubmit="return false">
     <div class="medan"><label for="s-jabatan">Jabatan</label><select id="s-jabatan"></select></div>
@@ -433,30 +446,59 @@ def h_skp(akar):
     <div class="medan"><label for="s-tahun">Tahun</label><input id="s-tahun" type="number" inputmode="numeric" min="2023" max="2100"></div>
     <div class="medan lebar"><label for="s-atasan">RHK atasan yang diintervensi</label><input id="s-atasan" type="text" placeholder="Salin dari SKP atasan langsung"></div>
   </form>
-  <div class="tombol-baris"><button type="button" class="tombol tombol-utama salin-skp">Salin teks SKP</button><button type="button" class="tombol cetak-skp">Cetak</button></div>
+  <div class="tombol-baris"><button type="button" class="tombol tombol-utama salin-skp">Salin teks SKP</button><button type="button" class="tombol cetak-skp">Cetak</button><a class="tombol tombol-teks" href="#contoh">Baca contoh {len(JABATAN)} jabatan</a></div>
   <div class="skp-lembar" id="skp-lembar"></div>
 </section>"""
+    urutan = ["guru", "perawat", "penata-layanan-operasional"]
+    daftar = [next(j for j in JABATAN if j["id"] == x) for x in urutan] + [j for j in JABATAN if j["id"] not in urutan]
+    contoh = "".join(contoh_skp(j, akar, k == 0) for k, j in enumerate(daftar))
     isi = f"""
 {DUKUNG}
-<section><h2>Cara menyusun rencana hasil kerja</h2>
+<section><h2 id="contoh">Contoh RHK, indikator, dan target per jabatan</h2>
+<p>Setiap contoh memuat tiga rencana hasil kerja (RHK), masing-masing dengan indikator kuantitas, kualitas, dan waktu. Angkanya hanya gambaran, jadi sesuaikan dengan beban kerja unit dan hasil pembicaraan dengan atasan.</p>
+{contoh}</section>
+<section><h2 id="cara-menulis">Cara menulis RHK dan indikator</h2>
+<p>RHK menyebut hasil yang diserahkan, bukan kegiatan yang dilakukan. Indikator menjelaskan cara mengukurnya, dan target menyebut angkanya.</p>
+<div class="tabel-wadah"><table class="banding"><thead><tr><th>Kurang tepat</th><th>Lebih baik</th><th>Alasannya</th></tr></thead><tbody>
+<tr><td><strong>RHK:</strong> Melakukan pemeliharaan jaringan</td><td>Terkelolanya jaringan dan server yang andal</td><td>Menyebut hasil, bukan kegiatan</td></tr>
+<tr><td><strong>RHK:</strong> Membuat laporan</td><td>Tersusunnya laporan evaluasi capaian kinerja triwulanan</td><td>Jelas laporan apa yang dihasilkan</td></tr>
+<tr><td><strong>Indikator:</strong> Pekerjaan baik</td><td>SPJ dinyatakan lengkap saat diverifikasi bendahara</td><td>Ada pihak yang memeriksa hasilnya</td></tr>
+<tr><td><strong>Target:</strong> Sesuai kebutuhan</td><td>12 laporan, paling lambat tanggal 5 bulan berikutnya</td><td>Bisa dihitung dan dibuktikan</td></tr>
+</tbody></table></div>
+<h3>Empat aspek ukuran</h3>
+<p>PermenPAN-RB 6/2022 menyebut empat ukuran keberhasilan. Biaya boleh dilewati bila Anda tidak mengelola anggaran.</p>
+<div class="contoh-ra" style="border:0"><div class="tabel-wadah"><table><thead><tr><th>Aspek</th><th>Contoh indikator</th><th>Target</th></tr></thead><tbody>
+<tr><td>Kuantitas</td><td>Jumlah laporan pemeliharaan infrastruktur TI</td><td>12 laporan</td></tr>
+<tr><td>Kualitas</td><td>Dokumen yang disetujui tanpa perbaikan besar</td><td>90%</td></tr>
+<tr><td>Waktu</td><td>Laporan disampaikan</td><td>Paling lama 5 hari kerja setelah kegiatan</td></tr>
+<tr><td>Biaya</td><td>Realisasi anggaran kegiatan</td><td>Paling sedikit 95%</td></tr>
+</tbody></table></div></div></section>
+<section><h2 id="cara-menyusun">Cara menyusun SKP 2027</h2>
 <ol>
-<li>Mulai dari SKP atasan langsung. Pilih RHK atasan yang Anda dukung, lalu turunkan menjadi hasil kerja Anda sendiri. Untuk memetakan seluruh unit, susun dulu <a href="{akar}pohon-kinerja/">pohon kinerja</a>.</li>
-<li>Rumuskan RHK sebagai hasil, bukan kegiatan. Tulis "tersusunnya laporan uji kerentanan", bukan "melakukan pengujian".</li>
-<li>Beri ukuran untuk aspek kuantitas, kualitas, dan waktu. Biaya boleh ditambahkan bila relevan.</li>
+<li>Mulai dari SKP atasan langsung dan matriks pembagian peran dan hasil (MPH) unit Anda. Pilih RHK atasan yang Anda dukung, lalu turunkan menjadi hasil kerja Anda sendiri. Untuk memetakan seluruh unit, susun dulu <a href="{akar}pohon-kinerja/">pohon kinerja</a>.</li>
+<li>Tulis tiga sampai lima RHK utama, lalu beri indikator dan target untuk setiap aspek.</li>
 <li>Pastikan target bisa dibuktikan. Siapkan bukti dukung sejak awal, misalnya laporan, berita acara, atau tangkapan layar sistem.</li>
-<li>Diskusikan dengan atasan dalam dialog kinerja, lalu tetapkan SKP sebelum mengisi <a href="{akar}rencana-aksi-e-kinerja/">rencana aksi</a>.</li>
+<li>Bicarakan dengan atasan dalam dialog kinerja, lalu ajukan di e-Kinerja sampai disetujui.</li>
+<li>Setelah SKP ditetapkan, pecah setiap RHK menjadi langkah per bulan atau triwulan. Lihat <a href="{akar}rencana-aksi-e-kinerja/">contoh rencana aksi SKP</a>.</li>
 </ol>
-<p>Di akhir periode, atasan menetapkan rating hasil kerja dan perilaku kerja. Lihat predikat yang dihasilkan dan pola distribusinya di <a href="{akar}predikat-kinerja/">kalkulator predikat kinerja</a>.</p></section>
+<h3 id="batas-waktu">Kapan SKP 2027 harus ditetapkan?</h3>
+<p><strong>Paling lambat akhir Januari 2027.</strong> Batas ini diatur dalam Pasal 14 PermenPAN-RB 6/2022. Ada instansi yang memberi batas lebih awal, jadi periksa surat edaran di kantor Anda.</p>
+<p>CPNS, PPPK, dan PPPK Paruh Waktu yang baru diangkat menyusun SKP sejak tanggal surat pernyataan melaksanakan tugas, bukan menunggu awal tahun.</p>
+<p>Di akhir periode, atasan menetapkan rating hasil kerja dan perilaku kerja. Lihat predikat yang dihasilkan di <a href="{akar}predikat-kinerja/">kalkulator predikat kinerja</a>.</p></section>
 <section><h2>Perilaku kerja BerAKHLAK</h2>
 <p>Selain hasil kerja, SKP memuat perilaku kerja berdasarkan nilai dasar ASN BerAKHLAK. Atasan dapat menambahkan ekspektasi khusus untuk tiap nilai, misalnya "menanggapi permintaan layanan paling lama satu hari kerja" untuk nilai Berorientasi Pelayanan.</p>
 <div class="berakhlak"></div></section>
 <section><h2>Pertanyaan umum</h2>{faq([
         ("Berapa jumlah RHK yang ideal?", "Tidak ada angka baku. Yang penting setiap RHK mendukung RHK atasan dan bisa diukur. Tiga sampai lima RHK utama sudah lazim untuk jabatan fungsional dan pelaksana."),
         ("Apa beda RHK utama dan tambahan?", "RHK utama mencerminkan prioritas tinggi dan diturunkan dari kinerja atasan. RHK tambahan berisi tugas berprioritas rendah atau penugasan di luar tugas pokok."),
-        ("Apakah contoh ini bisa langsung dipakai?", "Pakai sebagai titik awal. Sesuaikan angka target dengan kondisi unit kerja dan hasil dialog kinerja dengan atasan.")])}
-{sumber("permenpan6", "skpbkn")}</section>"""
-    return {"slug": "contoh-skp/", "judul": "Contoh SKP 2026: Rencana Hasil Kerja, Indikator, dan Target per Jabatan | Pangkatku",
-            "desk": "Contoh SKP model PermenPAN-RB 6/2022 untuk jabatan fungsional, pelaksana, dan struktural: RHK, indikator kinerja, target, rencana aksi, dan bukti dukung yang bisa diedit.",
+        ("Apa beda SKP dan rencana aksi?", f'SKP berisi hasil yang ingin dicapai setahun beserta ukurannya. Rencana aksi berisi langkah per bulan atau triwulan untuk mencapainya. Contohnya ada di halaman <a href="{akar}rencana-aksi-e-kinerja/">rencana aksi e-Kinerja</a>.'),
+        ("Apakah PPPK juga menyusun SKP?", "Ya. Pengelolaan kinerja berlaku untuk PNS dan PPPK. Bagi PPPK, ekspektasi kinerjanya juga mengacu pada perjanjian kerja."),
+        ("Apakah SKP bisa diubah di tengah tahun?", "Bisa. Pimpinan dapat menyesuaikan ekspektasi, misalnya karena ada penugasan baru atau sumber daya yang disepakati tidak tersedia. Bicarakan dulu dengan atasan, lalu perbarui SKP Anda."),
+        ("Jabatan saya tidak ada di daftar. Bagaimana?", "Pilih jabatan yang tugasnya paling dekat, lalu ubah teks dan angkanya langsung di tabel. Perubahan tersimpan di perangkat Anda."),
+        ("Apakah contoh ini bisa langsung dipakai?", "Pakai sebagai titik awal. Atasan menilai kesesuaian SKP dengan tugas yang sebenarnya, jadi ubah hasil kerja dan angka targetnya sesuai kondisi unit Anda.")])}
+{sumber("permenpan6", "bkn2_2026", "skpbkn")}</section>"""
+    return {"slug": "contoh-skp/", "judul": "Contoh SKP 2027 per Jabatan: RHK, Indikator, Target | Pangkatku",
+            "desk": f"Contoh SKP 2027 untuk {len(JABATAN)} jabatan ASN, dari guru dan perawat sampai pelaksana: RHK, indikator, target, dan bukti dukung. Ubah sesuai tugas Anda, lalu salin.",
             "jenis": "alat", "alat": alat, "isi": isi}
 
 

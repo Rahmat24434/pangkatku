@@ -19,6 +19,8 @@ const ambil = (k, d) => { try { const v = JSON.parse(localStorage.getItem('pangk
 const bacaAngka = (s) => { const v = Number(String(s || '').trim().replace(/\./g, '').replace(',', '.')); return Number.isFinite(v) ? v : NaN; };
 const KINI = indeksHariIni();
 const THN = tahunDari(KINI);
+// SKP disusun menjelang dan pada awal tahun: November dan Desember memakai tahun depan, bulan lain memakai tahun berjalan.
+const THN_SKP = THN + (KINI % 12 >= 10 ? 1 : 0);
 const BULAN_PENDEK = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const namaPredikat = (id) => (PREDIKAT.find((p) => p.id === id) || {}).nama || '';
 const garisPangkat = (g) => { const n = 'abcde'.indexOf(g.split('/')[1]) + 1; return '<span class="garis-pangkat" aria-hidden="true">' + [0, 1, 2, 3].map((i) => `<b class="${i < Math.min(n, 4) ? '' : 'kosong'}"></b>`).join('') + '</span>'; };
@@ -347,7 +349,7 @@ function alatSKP(akar) {
   const sJ = $('#s-jabatan', akar), iU = $('#s-unit', akar), iT = $('#s-tahun', akar), iA = $('#s-atasan', akar), lembar = $('#skp-lembar', akar);
   const kelompok = [...new Set(JABATAN.map((j) => j.kelompok))];
   sJ.innerHTML = kelompok.map((k) => `<optgroup label="${k}">${JABATAN.filter((j) => j.kelompok === k).map((j) => `<option value="${j.id}">${j.nama}</option>`).join('')}</optgroup>`).join('');
-  const awal = ambil('skp', { jabatan: 'pranata-komputer', unit: '', tahun: THN + 1, atasan: '' });
+  const awal = ambil('skp', { jabatan: 'pranata-komputer', unit: '', tahun: THN_SKP, atasan: '' });
   sJ.value = awal.jabatan; iU.value = awal.unit; iT.value = awal.tahun; iA.value = awal.atasan;
   const ce = (t) => `<td contenteditable="true">${esc(t)}</td>`;
   function render() {
@@ -355,7 +357,7 @@ function alatSKP(akar) {
     simpan('skp', { jabatan: j.id, unit: iU.value, tahun: iT.value, atasan: iA.value });
     const tersimpan = ambil('skp-isi-' + j.id, null);
     const atasan = iA.value.trim() || 'Diisi dari SKP atasan langsung';
-    const thn = iT.value || THN + 1;
+    const thn = iT.value || THN_SKP;
     if (tersimpan && tersimpan.tahun === thn) { lembar.innerHTML = tersimpan.html; pasangJudul(j, thn); return; }
     let utama = '';
     j.rhk.forEach((r, n) => {
@@ -379,11 +381,11 @@ function alatSKP(akar) {
     const sub = $('[data-sub]', lembar);
     if (sub) sub.textContent = `${j.nama}${iU.value.trim() ? ', ' + iU.value.trim() : ''}. Periode 1 Januari sampai 31 Desember ${thn}.`;
   }
-  lembar.addEventListener('input', () => simpan('skp-isi-' + sJ.value, { tahun: iT.value || String(THN + 1), html: lembar.innerHTML }));
+  lembar.addEventListener('input', () => simpan('skp-isi-' + sJ.value, { tahun: iT.value || String(THN_SKP), html: lembar.innerHTML }));
   lembar.addEventListener('click', (e) => { if (e.target.closest('.kembalikan')) { simpan('skp-isi-' + sJ.value, null); render(); } });
   sJ.addEventListener('change', render);
   [iU, iT, iA].forEach((x) => x.addEventListener('change', () => { simpan('skp-isi-' + sJ.value, null); render(); }));
-  iU.addEventListener('input', () => pasangJudul(JABATAN.find((x) => x.id === sJ.value), iT.value || THN + 1));
+  iU.addEventListener('input', () => pasangJudul(JABATAN.find((x) => x.id === sJ.value), iT.value || THN_SKP));
   $('.salin-skp', akar).addEventListener('click', async (e) => {
     const baris = [];
     lembar.querySelectorAll('h2, .sub, h3, tr').forEach((n) => {
@@ -396,6 +398,14 @@ function alatSKP(akar) {
     tampilDukung();
   });
   $('.cetak-skp', akar).addEventListener('click', () => { document.body.classList.add('cetak-skp'); window.print(); setTimeout(() => document.body.classList.remove('cetak-skp'), 500); });
+  // Tautan "Ubah dan salin contoh" di artikel: pilih jabatannya lalu gulir ke alat.
+  $$('a[data-jabatan]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    sJ.value = a.dataset.jabatan;
+    render();
+    akar.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    sJ.focus({ preventScroll: true });
+  }));
   render();
   const wadahNilai = $('.berakhlak');
   if (wadahNilai) wadahNilai.innerHTML = BERAKHLAK.map(([n, pp]) => `<div><h3>${n}</h3><ul>${pp.map((p) => `<li>${p}</li>`).join('')}</ul></div>`).join('');

@@ -1,5 +1,5 @@
 // Rencana aksi e-Kinerja dan laporan harian ASN. Semua isian disimpan di peramban perangkat pengguna.
-import { JABATAN } from './skp.js?v=41d4b209b5';
+import { JABATAN } from './skp.js?v=61125f4499';
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -127,6 +127,14 @@ export function alatRencanaAksi(akar) {
     salinTeks(e.target, baris.join('\n'), 'Salin tabel');
   });
   $('.cetak-ra', akar).addEventListener('click', () => cetakDengan('cetak-ra'));
+  // Tautan "Ubah contoh ini" di artikel: pilih jabatannya lalu gulir ke alat.
+  document.querySelectorAll('a[data-jabatan]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    sJ.value = a.dataset.jabatan; sP.value = a.dataset.periode || 'triwulan';
+    render();
+    akar.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    sJ.focus({ preventScroll: true });
+  }));
   render();
 }
 

@@ -1,7 +1,7 @@
 // Pohon kinerja dan cascading: penjabaran kinerja dari sasaran instansi sampai rencana hasil kerja pegawai.
 // Tingkat strategis, taktis, dan operasional mengikuti contoh pemerintah daerah dalam PermenPAN-RB 89/2021;
 // cascading langsung dan tidak langsung mengikuti pedoman cascading BKN untuk SKP (PermenPAN-RB 6/2022).
-import { JABATAN } from './skp.js?v=41d4b209b5';
+import { JABATAN } from './skp.js?v=61125f4499';
 
 const TINGKAT = [
   { id: 'kd', nama: 'Kepala daerah atau pimpinan instansi', pendek: 'Kepala daerah', level: 'Strategis', jenis: 'Sasaran strategis' },

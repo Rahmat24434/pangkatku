@@ -135,6 +135,8 @@ tbody tr:nth-child(even) td, tbody tr:nth-child(even) th { background: #F8F9FB; 
 .contoh-ra td:first-child { font-weight: 600; }
 .contoh-ra td:last-child { min-width: 84px; }
 .utuh { white-space: nowrap; }
+.contoh-skp tbody tr.rhk th { background: var(--dongker-muda) !important; color: var(--dongker); font-weight: 600; }
+.contoh-skp tbody td { background: none !important; }
 @media (max-width: 480px) { .contoh-ra th, .contoh-ra td, .banding th, .banding td { padding: 8px 6px; } .contoh-ra td:first-child { width: 74px; } }
 .faq dt { font-weight: 600; margin-top: 14px; }
 .faq dd { margin: 4px 0 0; color: #333C4F; }

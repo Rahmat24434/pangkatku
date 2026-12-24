@@ -2,7 +2,7 @@
 """Membangun situs statis Pangkatku (GitHub Pages: rahmat24434.github.io/pangkatku/).
 Jalankan dari akar repo:  python3 _src/build.py
 """
-import hashlib, html, json, os, re, datetime
+import base64, hashlib, html, json, os, re, subprocess, datetime
 
 AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITUS = "https://rahmat24434.github.io/pangkatku/"
@@ -40,6 +40,9 @@ SUMBER = {
     "uu25_2004": ("UU 25/2004 tentang Sistem Perencanaan Pembangunan Nasional", "https://peraturan.bpk.go.id/Details/40694/uu-no-25-tahun-2004"),
     "uu43": ("UU 43/2009 tentang Kearsipan", "https://peraturan.go.id/files/uu43-2009.pdf"),
     "sebkn10": ("SE Kepala BKN 10/2024 tentang Pedoman Ujian Dinas dan UPKP dengan Metode CAT BKN", "https://cat.bkn.go.id/assets/doc/se_no_10_tahun_2024.pdf"),
+    "bkn2_2026": ("Peraturan BKN 2/2026 tentang Layanan e-Kinerja BKN", "https://jdih.bkn.go.id/common/dokumen/2026peraturanlembagapemerintahnonkementerian2-2642.pdf"),
+    "panduanekin": ("Bappenas: Panduan Penggunaan Aplikasi e-Kinerja (2024)", "https://komens.bappenas.go.id/public/storage/files/1712304970_Panduan_Penggunaan_Aplikasi_e-Kinerja.pdf"),
+    "renaksidki": ("BKD DKI Jakarta: langkah menyusun rencana aksi SKP", "https://bkddki.jakarta.go.id/minio/webbkd/filemanager/userfiles/file/1762483505_e14b072bef7db2371f85.pdf"),
     "bkn2_2025": ("Peraturan BKN 2/2025 tentang Kenaikan Pangkat Reguler PNS", "https://peraturan.go.id/files/peraturan-bkn-no-2-tahun-2025.pdf"),
     "se16": ("SE Kepala BKN 16/2023 tentang Penjelasan atas Periodisasi Kenaikan Pangkat PNS", "https://www.bkn.go.id/unggahan/2023/05/SE-16-TAHUN-2023.pdf"),
     "sedeputi2025": ("Surat Deputi BKN 10844/B-MP.01.01/SD/D/2024 tentang Layanan Kenaikan Pangkat dan Pencantuman Gelar Tahun 2025", "https://bkn.go.id/unggahan/2025/01/Surat-Edara-Deputi_Layanan-Kenaikan-Pangkat-dan-Pencantuman-Gelar-Tahun-2025-_10844_B-MP.01.01_SD_D_202.pdf"),
@@ -109,6 +112,12 @@ GOL = list(GAJI.keys())
 PANGKAT = {'I/a': 'Juru Muda', 'I/b': 'Juru Muda Tingkat I', 'I/c': 'Juru', 'I/d': 'Juru Tingkat I', 'II/a': 'Pengatur Muda', 'II/b': 'Pengatur Muda Tingkat I',
            'II/c': 'Pengatur', 'II/d': 'Pengatur Tingkat I', 'III/a': 'Penata Muda', 'III/b': 'Penata Muda Tingkat I', 'III/c': 'Penata', 'III/d': 'Penata Tingkat I',
            'IV/a': 'Pembina', 'IV/b': 'Pembina Tingkat I', 'IV/c': 'Pembina Utama Muda', 'IV/d': 'Pembina Utama Madya', 'IV/e': 'Pembina Utama'}
+
+
+# contoh SKP dibaca dari skp.js agar satu sumber dengan alatnya (butuh node)
+_skp = "data:text/javascript;base64," + base64.b64encode(baca("assets/js/skp.js").encode()).decode()
+JABATAN = json.loads(subprocess.run(["node", "--input-type=module", "-e", f"import {{ JABATAN }} from '{_skp}'; console.log(JSON.stringify(JABATAN))"],
+                                    capture_output=True, text=True, check=True).stdout)
 
 
 def rp(n):
@@ -537,11 +546,41 @@ def h_ujian_dinas(akar):
             "jenis": "alat", "alat": alat, "isi": isi}
 
 
+def bagi_target(teks, n=4):
+    """Sama dengan bagiTarget di kinerja.js: target tahunan dibagi rata, sisanya di periode akhir."""
+    m = re.match(r"^\s*(\d{1,3}(?:\.\d{3})+|\d+)\s+([^\d].*?)\s*$", teks)
+    if not m:
+        return None
+    total = int(m.group(1).replace(".", ""))
+    dasar, sisa = divmod(total, n)
+    angka = [dasar + (1 if k >= n - sisa else 0) for k in range(n)]
+    return [f"{a:,}".replace(",", ".") + " " + m.group(2) if a else "-" for a in angka]
+
+
+TW = ["Triwulan I", "Triwulan II", "Triwulan III", "Triwulan IV"]
+RA_BULANAN = [
+    "Mendata perangkat dan menyusun jadwal pemeliharaan setahun", "Memeriksa server dan jaringan, lalu memperbaiki temuan ringan", "Menguji cadangan data dan menyusun laporan triwulan I",
+    "Memeriksa kapasitas penyimpanan dan membersihkan data lama", "Memperbarui sistem operasi server", "Memeriksa perangkat jaringan dan menyusun laporan triwulan II",
+    "Mengganti perangkat yang rusak atau usang", "Menguji pemulihan data dari cadangan", "Memeriksa hak akses pengguna dan menyusun laporan triwulan III",
+    "Memperbarui sistem dan aplikasi pendukung", "Memeriksa ulang gangguan yang berulang sepanjang tahun", "Mengevaluasi pemeliharaan setahun dan menyusun laporan akhir"]
+
+
+def contoh_ra(j, akar, buka=False):
+    r, target = next((r, t) for r in j["rhk"] for t in [bagi_target(r["iki"][0][2])] if t)
+    baris = "".join(f'<tr><td>{TW[k]}</td><td>{html.escape(r["aksi"][k])}</td><td>{html.escape(target[k])}</td></tr>' for k in range(4))
+    nama = j["nama"]
+    return f"""<details class="contoh-ra"{" open" if buka else ""}><summary>Contoh rencana aksi SKP {html.escape(nama)}</summary>
+<p><strong>Rencana hasil kerja:</strong> {html.escape(r["teks"][0].lower() + r["teks"][1:])}. Target setahun {html.escape(r["iki"][0][2])}.</p>
+<div class="tabel-wadah"><table><thead><tr><th>Periode</th><th>Rencana aksi</th><th>Target</th></tr></thead><tbody>{baris}</tbody></table></div>
+<p><strong>Bukti dukung:</strong> {html.escape(", ".join(b[0].lower() + b[1:] for b in r["bukti"]))}.</p>
+<p><a href="#judul" data-jabatan="{j["id"]}">Ubah dan salin contoh ini, lengkap dengan {len(j["rhk"])} rencana hasil kerja</a></p></details>"""
+
+
 def h_rencana_aksi(akar):
     alat = f"""
 <section class="alat alat-tunggal alat-ra" data-alat="rencana-aksi" aria-labelledby="judul">
-  <div class="alat-kepala"><h1 id="judul">Rencana aksi e-Kinerja</h1>
-  <p class="lede">Turunkan rencana hasil kerja di SKP menjadi rencana aksi per triwulan atau per bulan, lengkap dengan target periode dan bukti dukung. Teksnya bisa diubah, lalu disalin ke e-Kinerja atau dicetak.</p></div>
+  <div class="alat-kepala"><h1 id="judul">Contoh rencana aksi SKP untuk <span class="utuh">e-Kinerja</span></h1>
+  <p class="lede">Pilih jabatan dan periode untuk mendapat contoh isian rencana aksi, target, dan bukti dukung. Teksnya bisa diubah, lalu disalin ke e-Kinerja atau dicetak.</p></div>
   <form class="isian isian-baris" autocomplete="off" onsubmit="return false">
     <div class="medan"><label for="ra-jabatan">Jabatan</label><select id="ra-jabatan"></select></div>
     <div class="medan"><label for="ra-periode">Periode rencana aksi</label><select id="ra-periode"><option value="triwulan">Triwulan</option><option value="bulan">Bulanan</option></select></div>
@@ -551,23 +590,54 @@ def h_rencana_aksi(akar):
   <div class="tombol-baris"><button type="button" class="tombol tombol-utama salin-ra">Salin tabel</button><button type="button" class="tombol cetak-ra">Cetak</button><a class="tombol tombol-teks" href="{akar}laporan-harian-asn/">Catat laporan harian</a></div>
   <div class="skp-lembar ra-lembar" id="ra-lembar"></div>
 </section>"""
+    urutan = ["guru", "perawat", "pengadministrasi-perkantoran"]
+    daftar = [next(j for j in JABATAN if j["id"] == x) for x in urutan] + [j for j in JABATAN if j["id"] not in urutan]
+    contoh = "".join(contoh_ra(j, akar, k == 0) for k, j in enumerate(daftar))
+    bulanan = "".join(f'<tr><td>{BULAN[k]}</td><td>{a}</td><td>1 laporan</td></tr>' for k, a in enumerate(RA_BULANAN))
     isi = f"""
 {DUKUNG}
-<section><h2>Dari SKP ke rencana aksi</h2>
+<section><h2 id="contoh">Contoh isian rencana aksi SKP per jabatan</h2>
+<p>Setiap contoh memuat satu rencana hasil kerja (RHK) yang dipecah menjadi empat triwulan. Sesuaikan kegiatan dan targetnya dengan SKP Anda, karena atasan menilai kesesuaiannya dengan tugas yang sebenarnya.</p>
+{contoh}</section>
+<section><h2 id="bulanan">Contoh rencana aksi bulanan</h2>
+<p>Bila instansi Anda memakai penilaian bulanan, buat satu langkah untuk setiap bulan. Contoh untuk Pranata Komputer dengan target 12 laporan pemeliharaan server dan jaringan setahun:</p>
+<div class="contoh-ra" style="border:0"><div class="tabel-wadah"><table><thead><tr><th>Bulan</th><th>Rencana aksi</th><th>Target</th></tr></thead><tbody>{bulanan}</tbody></table></div></div></section>
+<section><h2 id="cara-menulis">Cara menulis rencana aksi yang baik</h2>
+<p>Rencana aksi yang baik memakai kata kerja, menyebut apa yang dikerjakan, dan meninggalkan hasil yang bisa ditunjukkan sebagai bukti.</p>
+<div class="tabel-wadah"><table class="banding"><thead><tr><th>Kurang tepat</th><th>Lebih baik</th><th>Alasannya</th></tr></thead><tbody>
+<tr><td>Melaksanakan tugas sesuai arahan pimpinan</td><td>Menyusun 3 telaahan staf atas masalah yang ditugaskan pimpinan</td><td>Hasil dan jumlahnya jelas</td></tr>
+<tr><td>Pemantauan</td><td>Memantau capaian kegiatan dan menyusun laporan triwulan II</td><td>Ada laporan sebagai bukti</td></tr>
+<tr><td>Mengikuti rapat</td><td>Menyusun notulen rapat dan daftar tindak lanjutnya</td><td>Menunjukkan peran Anda, bukan hanya hadir</td></tr>
+<tr><td>Membuat laporan setahun penuh di triwulan IV</td><td>Mengumpulkan data tiap triwulan, lalu menyusun laporan di triwulan IV</td><td>Kemajuan terlihat di setiap periode</td></tr>
+</tbody></table></div>
 <ol>
 <li>Tetapkan SKP lebih dulu: rencana hasil kerja, indikator, dan target tahunan. Bila perlu, mulai dari <a href="{akar}contoh-skp/">contoh SKP</a>; perubahan Anda di sana otomatis dipakai di halaman ini.</li>
-<li>Pecah setiap rencana hasil kerja menjadi langkah kerja per periode. Ikuti periode yang ditetapkan instansi Anda, bulanan atau triwulanan.</li>
-<li>Tulis rencana aksi sebagai kegiatan yang menghasilkan sesuatu, misalnya "menguji dua aplikasi dan menyusun laporannya", bukan "melaksanakan tugas".</li>
-<li>Tentukan bukti dukung sejak awal agar mudah diunggah saat mengisi realisasi di akhir periode.</li>
-<li>Catat aktivitas di <a href="{akar}laporan-harian-asn/">laporan harian</a> agar realisasi setiap periode tinggal disalin dari rekapnya.</li>
+<li>Pecah setiap rencana hasil kerja menjadi tahap kerja per periode, dari persiapan sampai pelaporan.</li>
+<li>Pikirkan hal yang bisa membuat target meleset, misalnya anggaran terlambat, lalu masukkan langkah pencegahannya.</li>
+<li>Tentukan bukti dukung sejak awal agar mudah diunggah di akhir periode.</li>
+<li>Catat aktivitas di <a href="{akar}laporan-harian-asn/">laporan harian</a> agar realisasi tinggal disalin dari rekapnya.</li>
 </ol></section>
+<section><h2 id="cara-mengisi">Cara mengisi rencana aksi di e-Kinerja BKN</h2>
+<ol>
+<li>Pastikan SKP Anda sudah disetujui atasan, lalu buka <strong>Daftar SKP</strong> dan pilih <strong>Penilaian</strong>.</li>
+<li>Pada penilaian periodik yang akan diisi, klik <strong>Rencana Aksi</strong>, lalu <strong>Tambah</strong>.</li>
+<li>Tempelkan rencana aksi untuk setiap rencana hasil kerja, lalu simpan.</li>
+<li>Di akhir periode, buka <strong>Pengisian Bukti Dukung dan Lihat Hasil</strong>. Klik <strong>Tambah</strong> di kolom bukti dukung, lalu isi nama dan tautan berkasnya, misalnya dari Google Drive.</li>
+<li>Klik <strong>Edit</strong> di kolom realisasi, lalu isi realisasi dan sumber datanya.</li>
+</ol>
+<p>Langkah ini mengikuti panduan aplikasi tahun 2024, jadi nama menu di versi terbaru bisa sedikit berbeda. Atur berkas di Google Drive agar bisa dibuka atasan, dan jangan unggah data pribadi atau dokumen rahasia.</p>
+<h3>Kapan diisi dan siapa yang wajib?</h3>
+<p>Menurut Peraturan BKN 2/2026, rencana aksi disusun pada awal periode pelaksanaan kinerja dan dapat disesuaikan selama pelaksanaan. Penilaian periodiknya bulanan atau triwulanan, mengikuti ketentuan instansi. Peraturan yang sama mewajibkan seluruh pegawai ASN memakai e-Kinerja BKN paling lama 12 bulan sejak peraturan itu diundangkan.</p></section>
 <section><h2>Pertanyaan umum</h2>{faq([
         ("Apa beda rencana hasil kerja dan rencana aksi?", "Rencana hasil kerja adalah hasil yang ingin dicapai dalam setahun. Rencana aksi adalah langkah untuk mencapainya dalam setiap periode."),
+        ("Apakah rencana aksi bisa diubah setelah diisi?", "Bisa. Peraturan BKN 2/2026 membolehkan rencana aksi disesuaikan selama pelaksanaan kinerja sesuai kebutuhan. Bicarakan dulu dengan atasan agar penilaiannya tetap sejalan."),
+        ("Berapa jumlah rencana aksi untuk satu RHK?", "Tidak ada angka baku. Satu langkah yang jelas untuk setiap periode sudah cukup, asalkan ada hasil dan buktinya."),
+        ("Apa contoh bukti dukung rencana aksi?", "Laporan, berita acara, notulen, daftar hadir, foto kegiatan, atau tangkapan layar sistem. Pilih yang paling langsung menunjukkan hasil kerja Anda."),
         ("Bagaimana bila target tidak bisa dibagi rata?", "Ubah angka target di tabel sesuai jadwal kerja yang sebenarnya. Misalnya, bila pengujian aplikasi baru dimulai triwulan II, target triwulan I bisa dikosongkan."),
         ("Apakah rencana aksi ini langsung masuk ke e-Kinerja?", "Tidak. Pangkatku tidak terhubung ke e-Kinerja. Salin teksnya lalu tempelkan di e-Kinerja atau aplikasi kinerja instansi Anda.")])}
-{sumber("permenpan6", "skpbkn")}</section>"""
-    return {"slug": "rencana-aksi-e-kinerja/", "judul": "Contoh Rencana Aksi e-Kinerja per Triwulan dan per Bulan untuk SKP | Pangkatku",
-            "desk": "Susun rencana aksi SKP untuk e-Kinerja per triwulan atau per bulan dari rencana hasil kerja, lengkap dengan target periode dan bukti dukung. Bisa diedit, disalin, dan dicetak.",
+{sumber("bkn2_2026", "permenpan6", "skpbkn", "renaksidki", "panduanekin")}</section>"""
+    return {"slug": "rencana-aksi-e-kinerja/", "judul": "Contoh Rencana Aksi SKP 2027 dan Cara Isi di e-Kinerja BKN | Pangkatku",
+            "desk": f"Contoh isian rencana aksi SKP per triwulan dan bulanan untuk {len(JABATAN)} jabatan: guru, perawat, bidan, pranata komputer, pelaksana. Ada target dan bukti dukung, tinggal salin.",
             "jenis": "alat", "alat": alat, "isi": isi}
 
 
@@ -984,12 +1054,28 @@ def halaman(fn):
 """
 
 
+def tanpa_versi(t):
+    return re.sub(r"\?v=[0-9a-f]{10}", "", t)
+
+
 def bangun():
-    slugs = []
+    slugs, lastmod, berubah = [], {}, []
+    try:
+        lama = dict(re.findall(r"<loc>" + re.escape(SITUS) + r"([^<]*)</loc><lastmod>([^<]+)</lastmod>", baca("sitemap.xml")))
+    except FileNotFoundError:
+        lama = {}
     for fn in HALAMAN:
         slug, isi = halaman(fn)
-        tulis(slug + "index.html", isi)
         slugs.append(slug)
+        p = slug + "index.html"
+        # Halaman yang hanya berbeda ?v= dibiarkan: GitHub Pages mengabaikan ?v=, jadi tidak perlu diunggah ulang.
+        if os.path.exists(os.path.join(AKAR, p)) and tanpa_versi(baca(p)) == tanpa_versi(isi):
+            lastmod[slug] = lama.get(slug, HARI_INI)
+            continue
+        tulis(p, isi)
+        lastmod[slug] = HARI_INI
+        berubah.append(slug or "beranda")
+    print("isi berubah:", ", ".join(berubah) or "tidak ada")
     a = "/pangkatku/"
     tulis("404.html", f"""<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halaman tidak ditemukan | Pangkatku</title><meta name="robots" content="noindex"><link rel="icon" href="{a}assets/img/favicon.svg" type="image/svg+xml">
@@ -998,7 +1084,7 @@ def bangun():
 <p><a class="tombol tombol-utama" href="{a}">Buka kalkulator kenaikan pangkat</a></p></main></body></html>
 """)
     tulis("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-          "".join(f"  <url><loc>{SITUS}{s}</loc><lastmod>{HARI_INI}</lastmod></url>\n" for s in slugs) + "</urlset>\n")
+          "".join(f"  <url><loc>{SITUS}{s}</loc><lastmod>{lastmod[s]}</lastmod></url>\n" for s in slugs) + "</urlset>\n")
     tulis("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITUS}sitemap.xml\n")
     tulis("manifest.webmanifest", json.dumps({
         "name": "Pangkatku: angka kredit dan pangkat PNS", "short_name": "Pangkatku", "lang": "id",

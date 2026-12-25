@@ -1007,7 +1007,7 @@ def h_privasi(akar):
 <li>Berkas pengingat kalender (.ics) dibuat di perangkat Anda. Tautan Google Kalender hanya membawa judul umum dan tanggal acara ke Google bila Anda mengekliknya.</li>
 <li>Isian terakhir disimpan di penyimpanan peramban perangkat Anda agar tidak perlu diketik ulang. Hapus data situs di pengaturan peramban untuk menghapusnya.</li>
 <li>Situs ini dihosting di GitHub Pages, yang dapat mencatat alamat IP pengunjung untuk keamanan layanannya.</li>
-<li>Untuk mengetahui jumlah pengunjung dan fitur yang paling sering dipakai, situs ini mencatat statistik anonim lewat GoatCounter tanpa cookie: alamat halaman, situs perujuk, jenis peramban, lebar layar, dan perkiraan negara (alamat IP tidak disimpan). Isian, berkas, dan hasil tidak ikut dikirim.</li>
+<li>Untuk mengetahui jumlah pengunjung dan fitur yang paling sering dipakai, situs ini mencatat statistik anonim lewat GoatCounter tanpa cookie: alamat halaman, situs perujuk, jenis peramban, lebar layar, dan perkiraan negara (alamat IP tidak disimpan). Isian, berkas, dan hasil tidak ikut dikirim. Bila halaman gagal berjalan, pesan galat teknisnya dicatat tanpa isianmu. Kalau kamu menekan tombol suka atau mengirim masukan, pilihan dan tulisanmu disimpan bersama alamat halaman dan jenis perangkat di Google Sheets milik pembuat situs. Nama atau kontak hanya ada bila kamu menulisnya.</li>
 </ul></section>"""
     return {"slug": "privasi/", "judul": "Privasi | Pangkatku", "desk": "Hitungan Pangkatku berjalan di perangkat Anda dan tidak dikirim ke server.",
             "jenis": "artikel", "alat": kepala_artikel("Privasi", "Ringkas: data Anda tetap di perangkat Anda."), "isi": isi}
@@ -1029,7 +1029,7 @@ def kaki(akar):
 <div><h2>Pangkatku</h2><ul>{alat}</ul></div>
 <div><h2>Alat lain</h2><ul>{sdr}</ul></div>
 <div><h2>Info</h2><ul>{info}</ul><p>Gratis, tanpa iklan, dan bukan situs resmi pemerintah.</p><p><a href="{SAWERIA}" target="_blank" rel="noopener">Dukung di Saweria</a></p></div>
-</div></footer>"""
+</div><p class="pembuat" style="margin:0;padding:6px 20px 26px;text-align:center;font-size:.92em">Bagian dari <a href="https://urusanku.id/">Urusanku</a>. <span style="white-space:nowrap">Created by <b>Rahmat Ridhatullah</b></span></p></footer>"""
 
 
 def ld(h, url):

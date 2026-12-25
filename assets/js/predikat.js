@@ -235,7 +235,7 @@ export function alatPredikat(akar) {
     L.push('', 'Sebaran:');
     ['sb', 'b', 'bp', 'k', 'sk'].forEach((k) => L.push(`- ${NAMA[k]}: ${hit[k]} (${n ? persen(hit[k] / n) : '0%'})`));
     L.push('', cek.ok ? 'Sesuai panduan pola distribusi.' : 'Belum sesuai panduan pola distribusi:', ...cek.hasil.filter((x) => !x.ok).map((x) => '- ' + x.pesan));
-    L.push('', 'Dihitung dengan Pangkatku (rahmat24434.github.io/pangkatku), bukan aplikasi resmi.');
+    L.push('', 'Dihitung dengan Pangkatku (urusanku.id/pangkatku), bukan aplikasi resmi.');
     return L.join('\n');
   }
   $('.pk-salin', akar).addEventListener('click', (e) => salinTeks(teksRekap(), e.currentTarget));
@@ -249,7 +249,7 @@ export function alatPredikat(akar) {
       ${['sb', 'b', 'bp', 'k', 'sk'].map((k) => `<tr><td>${NAMA[k]}</td><td>${hit[k]}</td><td>${n ? persen(hit[k] / n) : '0%'}</td></tr>`).join('')}</tbody></table>
       <p>${cek.ok ? 'Sebaran sesuai panduan pola distribusi.' : 'Catatan: ' + cek.hasil.filter((x) => !x.ok).map((x) => x.pesan).join(' ')}</p>
       <div class="ttd-cetak"><div></div><div><p>Pejabat penilai kinerja,</p><p class="ruang"></p><p>(.................................................)<br>NIP</p></div></div>
-      <p class="kecil">Disusun dengan Pangkatku (rahmat24434.github.io/pangkatku). Bukan aplikasi resmi; penetapan predikat tetap di e-Kinerja instansi.</p>`;
+      <p class="kecil">Disusun dengan Pangkatku (urusanku.id/pangkatku). Bukan aplikasi resmi; penetapan predikat tetap di e-Kinerja instansi.</p>`;
     document.body.classList.add('cetak-predikat');
     const lepas = () => { document.body.classList.remove('cetak-predikat'); window.removeEventListener('afterprint', lepas); };
     window.addEventListener('afterprint', lepas);

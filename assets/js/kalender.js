@@ -36,7 +36,7 @@ export function buatICS(acara, nama = 'Pangkatku') {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pangkatku//Pengingat kepegawaian//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + escIcs(nama)];
   acara.forEach((a) => {
-    L.push('BEGIN:VEVENT', `UID:pk-${sidik(a.judul + '|' + a.tanggal)}@rahmat24434.github.io`, 'DTSTAMP:' + stamp,
+    L.push('BEGIN:VEVENT', `UID:pk-${sidik(a.judul + '|' + a.tanggal)}@urusanku.id`, 'DTSTAMP:' + stamp,
       'DTSTART;VALUE=DATE:' + ymd(a.tanggal), 'DTEND;VALUE=DATE:' + ymd(besok(a.tanggal)), 'SUMMARY:' + escIcs(a.judul), 'TRANSP:TRANSPARENT');
     if (a.ket) L.push('DESCRIPTION:' + escIcs(a.ket));
     (a.ingat || []).forEach((h) => {

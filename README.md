@@ -1,6 +1,6 @@
 # Pangkatku
 
-https://rahmat24434.github.io/pangkatku/
+https://urusanku.id/pangkatku/
 
 Kalkulator karier PNS: angka kredit jabatan fungsional dan perkiraan kenaikan pangkat serta jenjang, konversi predikat kinerja ke angka kredit, kenaikan gaji berkala, tabel gaji PNS (PP 5/2024), batas usia dan perkiraan pensiun, arti NIP, dan contoh SKP.
 

@@ -25,7 +25,7 @@ KONDISI = {
 }
 
 FORMULIR_CUTI = {"t": "Formulir permintaan dan pemberian cuti yang sudah diisi", "ket": "Bisa dibuat di Suratku.",
-                 "url": "https://rahmat24434.github.io/suratku/formulir-cuti-asn/", "s": "bkn24_2017"}
+                 "url": "https://urusanku.id/suratku/formulir-cuti-asn/", "s": "bkn24_2017"}
 
 LAYANAN = [
     {

@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Membangun situs statis Pangkatku (GitHub Pages: rahmat24434.github.io/pangkatku/).
+"""Membangun situs statis Pangkatku (GitHub Pages: urusanku.id/pangkatku/).
 Jalankan dari akar repo:  python3 _src/build.py
 """
 import base64, hashlib, html, json, os, re, subprocess, datetime
 
 AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITUS = "https://rahmat24434.github.io/pangkatku/"
+SITUS = "https://urusanku.id/pangkatku/"
 SAWERIA = "https://saweria.co/raditsalju"
 HARI_INI = datetime.date.today().isoformat()
 SAUDARA = [
-    ("https://rahmat24434.github.io/bendaharaku/", "Bendaharaku", "Pajak belanja, honorarium, dan perjalanan dinas"),
-    ("https://rahmat24434.github.io/suratku/", "Suratku", "Nota dinas, KAK, RAB, dan formulir cuti"),
-    ("https://rahmat24434.github.io/hitungku/", "Hitungku", "Kalkulator gaji, PPh 21, dan THR"),
-    ("https://rahmat24434.github.io/siapcpns/", "SiapCPNS", "Latihan soal dan simulasi CAT"),
-    ("https://rahmat24434.github.io/alatku/", "Alatku", "Kompres PDF dan foto, ubah ukuran gambar"),
-    ("https://rahmat24434.github.io/pasfotoku/", "PasFotoku", "Ganti latar pas foto merah atau biru"),
-    ("https://rahmat24434.github.io/cvku/", "CVku", "Buat CV ATS dan surat lamaran"),
-    ("https://rahmat24434.github.io/psikotesku/", "Psikotesku", "Latihan psikotes Kraepelin dan Pauli"),
-    ("https://rahmat24434.github.io/tanahku/", "Tanahku", "Hitung luas tanah dan satuan daerah"),
+    ("https://urusanku.id/bendaharaku/", "Bendaharaku", "Pajak belanja, honorarium, dan perjalanan dinas"),
+    ("https://urusanku.id/suratku/", "Suratku", "Nota dinas, KAK, RAB, dan formulir cuti"),
+    ("https://urusanku.id/hitungku/", "Hitungku", "Kalkulator gaji, PPh 21, dan THR"),
+    ("https://urusanku.id/siapcpns/", "SiapCPNS", "Latihan soal dan simulasi CAT"),
+    ("https://urusanku.id/alatku/", "Alatku", "Kompres PDF dan foto, ubah ukuran gambar"),
+    ("https://urusanku.id/pasfotoku/", "PasFotoku", "Ganti latar pas foto merah atau biru"),
+    ("https://urusanku.id/cvku/", "CVku", "Buat CV ATS dan surat lamaran"),
+    ("https://urusanku.id/psikotesku/", "Psikotesku", "Latihan psikotes Kraepelin dan Pauli"),
+    ("https://urusanku.id/tanahku/", "Tanahku", "Hitung luas tanah dan satuan daerah"),
 ]
 SUMBER = {
     "permenpan1": ("PermenPAN-RB 1/2023 tentang Jabatan Fungsional", "https://peraturan.go.id/files/bn54-2023.pdf"),
@@ -345,7 +345,7 @@ def h_tabel_gaji(akar):
 <section><h2>Golongan IV (Pembina)</h2>{tabel(GOL[12:17])}</section>
 <section><h2>Catatan</h2>
 <p>Angka pada satu baris berlaku untuk MKG tersebut sampai MKG baris berikutnya. Contoh: III/a dengan MKG 3 tahun memakai gaji MKG 2, yaitu {rp(dict(GAJI['III/a'])[2])}. CPNS menerima 80% dari gaji pokok.</p>
-<p>Gaji pokok belum termasuk tunjangan keluarga, tunjangan pangan, tunjangan jabatan, dan tunjangan kinerja. Untuk menghitung gaji bersih dan PPh 21, pakai <a href="https://rahmat24434.github.io/hitungku/" target="_blank" rel="noopener">Hitungku</a>.</p>
+<p>Gaji pokok belum termasuk tunjangan keluarga, tunjangan pangan, tunjangan jabatan, dan tunjangan kinerja. Untuk menghitung gaji bersih dan PPh 21, pakai <a href="https://urusanku.id/hitungku/" target="_blank" rel="noopener">Hitungku</a>.</p>
 {sumber("pp5", "bkn1")}</section>"""
     return {"slug": "tabel-gaji-pns/", "judul": "Tabel Gaji Pokok PNS 2026 Lengkap per Golongan dan Masa Kerja (PP 5/2024) | Pangkatku",
             "desk": "Tabel lengkap gaji pokok PNS golongan I sampai IV untuk setiap masa kerja golongan menurut PP 5/2024 yang masih berlaku pada 2026.",
@@ -574,7 +574,7 @@ def h_ujian_dinas(akar):
 <section><h2>Cara memakai latihan ini</h2>
 <ul>
 <li>Latihan di halaman ini mencakup sebagian besar materi TPU dan TKT: peraturan kepegawaian, perencanaan pembangunan, pelayanan publik, kearsipan, dan literasi digital.</li>
-<li>Untuk soal Pancasila, UUD 1945, dan wawasan kebangsaan, gunakan <a href="https://rahmat24434.github.io/siapcpns/" target="_blank" rel="noopener">latihan TWK di SiapCPNS</a>.</li>
+<li>Untuk soal Pancasila, UUD 1945, dan wawasan kebangsaan, gunakan <a href="https://urusanku.id/siapcpns/" target="_blank" rel="noopener">latihan TWK di SiapCPNS</a>.</li>
 <li>TSI bergantung pada instansi. Pelajari Renstra dan peraturan tentang susunan organisasi dan tata kerja instansi Anda.</li>
 <li>Pakai mode simulasi untuk membiasakan diri dengan batas waktu.</li>
 </ul></section>
@@ -764,7 +764,7 @@ INFO_LAYANAN = {
              "desk": "Daftar periksa syarat dan lampiran cuti PNS: cuti tahunan, besar, sakit, melahirkan, karena alasan penting, dan di luar tanggungan negara.",
              "lede": "Pilih jenis cuti dan situasi Anda untuk melihat syarat dan lampiran yang perlu disiapkan.",
              "faq": [("Apakah cuti sakit satu hari tetap perlu surat dokter?", "Ya. Sejak PP 17/2020, PNS yang sakit, termasuk satu hari, mengajukan cuti sakit secara tertulis dengan melampirkan surat keterangan dokter."),
-                     ("Di mana membuat formulir cuti?", "Formulir permintaan cuti bisa dibuat di <a href=\"https://rahmat24434.github.io/suratku/formulir-cuti-asn/\" target=\"_blank\" rel=\"noopener\">Suratku</a>, dan lama cuti dalam hari kerja bisa dihitung dengan <a href=\"https://rahmat24434.github.io/suratku/kalkulator-cuti-asn/\" target=\"_blank\" rel=\"noopener\">kalkulator cuti</a>.")]},
+                     ("Di mana membuat formulir cuti?", "Formulir permintaan cuti bisa dibuat di <a href=\"https://urusanku.id/suratku/formulir-cuti-asn/\" target=\"_blank\" rel=\"noopener\">Suratku</a>, dan lama cuti dalam hari kerja bisa dihitung dengan <a href=\"https://urusanku.id/suratku/kalkulator-cuti-asn/\" target=\"_blank\" rel=\"noopener\">kalkulator cuti</a>.")]},
     "gelar": {"h1": "Syarat dan berkas pencantuman gelar ASN",
               "judul": "Syarat Pencantuman Gelar ASN Menurut SE BKN 3/2025 | Pangkatku",
               "desk": "Daftar periksa syarat dan berkas pencantuman gelar akademik atau vokasi bagi ASN menurut SE Kepala BKN 3/2025, beserta bedanya dengan kenaikan pangkat penyesuaian ijazah.",
